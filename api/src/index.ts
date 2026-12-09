@@ -1,6 +1,7 @@
 import { Hono } from 'hono'
 import { logger } from 'hono/logger'
 import { HTTPException } from 'hono/http-exception'
+import { secureHeaders } from 'hono/secure-headers'
 import { env } from './lib/env'
 import { AppError } from './lib/error'
 
@@ -8,6 +9,8 @@ const app = new Hono();
 
 // uso de loggers //
 app.use(logger())
+// uso de cabeceras //
+app.use(secureHeaders())
 
 app.get('/api/health', (c) => c.json({ status : 'ok' }))
 
