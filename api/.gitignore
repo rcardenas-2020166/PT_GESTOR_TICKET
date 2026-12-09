@@ -1,2 +1,14 @@
-# deps
+# dependencias
 node_modules/
+
+# variables de entorno
+.env
+.env.*
+!.env.example
+
+# build
+dist/
+
+# sistema / logs
+.DS_Store
+*.log
