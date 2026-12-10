@@ -10,7 +10,8 @@ import { requireAuth } from './middleware/require-auth'
 import type { AppEnv } from './types'
 
 // routes //
-import { healthRoutes } from './routes/health'
+import { healthRoutes } from './routes/health.routes'
+import { authRoutes } from './routes/auth.routes'
 
 const app = new Hono<AppEnv>()
 // uso de loggers //
@@ -28,8 +29,10 @@ app.use(
   })
 )
 
-// Endpoint de health corroborar up api y base de datos //
+// Endpoints - rutas //
 app.route('/api/health', healthRoutes)
+app.route('/api/auth', authRoutes)
+
 
 // Rutas que necesita el Better Auth //
 app.on(['GET', 'POST'],  '/api/auth/*', (c) => auth.handler(c.req.raw))
