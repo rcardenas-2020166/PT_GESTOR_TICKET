@@ -1,1 +1,22 @@
 @import "tailwindcss";
+
+/* paleta de colores globales */
+@theme {
+  --color-page: #f3f6fb;
+  --color-surface: #ffffff;
+  --color-line: #e1e6ee;
+  --color-body: #2e2e2e;
+  --color-strong: #0f1624;
+  --color-icon: #666666;
+  --color-label: #8a919c;
+  --color-hover: #edf1f7;
+  --color-active: #dbe7fb;
+  --color-active-fg: #1e3a8a;
+  --color-accent: #1d4ed8;
+}
+
+@layer base {
+  body {
+    @apply bg-page text-body antialiased;
+  }
+}

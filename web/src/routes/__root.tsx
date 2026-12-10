@@ -1,9 +1,5 @@
-import { createRootRoute, Outlet } from '@tanstack/react-router';
+import { createRootRoute, Outlet } from '@tanstack/react-router'
 
 export const Route = createRootRoute({
-    component : () => (
-        <div className="min-h-screen bg-slate-100 text-slate-900">
-            <Outlet />
-        </div>
-    )
+  component: () => <Outlet />,
 })
