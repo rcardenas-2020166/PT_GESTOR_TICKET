@@ -1,6 +1,6 @@
 import { useMatches } from '@tanstack/react-router'
 import { Menu, Moon, Sun } from 'lucide-react'
-import { useTheme } from '../../hooks/use-theme'
+import { useTheme } from '@/hooks/use-theme'
 
 type TopbarProps = {
   onOpenSidebar: () => void

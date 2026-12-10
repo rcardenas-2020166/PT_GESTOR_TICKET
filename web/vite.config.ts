@@ -12,6 +12,10 @@ export default defineConfig({
     react(),
     tailwindcss()
   ],
+  // resuelve el alias @/ con los paths de tsconfig.app.json //
+  resolve: {
+    tsconfigPaths: true,
+  },
   server: {
     proxy: {
       '/api': 'http://localhost:3000',

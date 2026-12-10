@@ -1,4 +1,4 @@
-import { authClient } from './auth-client'
+import { authClient } from '@/lib/auth-client'
 import { redirect } from '@tanstack/react-router'
 
 export type SessionUser = typeof authClient.$Infer.Session.user

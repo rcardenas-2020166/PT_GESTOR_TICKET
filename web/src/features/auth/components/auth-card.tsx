@@ -1,7 +1,7 @@
 import { Moon, Sun } from 'lucide-react'
 import type { ReactNode } from 'react'
-import { useTheme } from '../../hooks/use-theme'
-import { Logo } from '../brand/logo'
+import { useTheme } from '@/hooks/use-theme'
+import { Logo } from '@/components/brand/logo'
 
 type AuthCardProps = {
     title : string,

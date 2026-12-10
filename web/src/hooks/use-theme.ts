@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { writeStorage } from '../lib/storage'
+import { writeStorage } from '@/lib/storage'
 
 type Theme = 'light' | 'dark'
 

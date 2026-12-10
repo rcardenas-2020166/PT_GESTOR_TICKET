@@ -1,13 +1,13 @@
 import { createFileRoute, useNavigate, Link } from '@tanstack/react-router'
 import { Mail } from 'lucide-react'
 import { useState, type SubmitEvent } from 'react'
-import { authClient } from '../lib/auth-client'
-import { redirectIfAuthenticated } from '../lib/session'
-import { AuthCard } from '../components/auth/auth-card'
-import { FormAlert } from '../components/auth/form-alert'
-import { AuthField } from '../components/auth/auth-field'
-import { PasswordField } from '../components/auth/password-field'
-import { SubmitButton } from '../components/auth/submit-button'
+import { authClient } from '@/lib/auth-client'
+import { redirectIfAuthenticated } from '@/features/auth/session'
+import { AuthCard } from '@/features/auth/components/auth-card'
+import { FormAlert } from '@/components/ui/form-alert'
+import { AuthField } from '@/features/auth/components/auth-field'
+import { PasswordField } from '@/features/auth/components/password-field'
+import { SubmitButton } from '@/components/ui/submit-button'
 
 export const Route = createFileRoute('/login')({
   // con sesión no mostar el login

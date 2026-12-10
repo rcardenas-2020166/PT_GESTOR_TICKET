@@ -1,13 +1,13 @@
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { Mail, User } from 'lucide-react'
 import { useState, type SubmitEvent } from 'react'
-import { AuthCard } from '../components/auth/auth-card'
-import { AuthField } from '../components/auth/auth-field'
-import { FormAlert } from '../components/auth/form-alert'
-import { PasswordField } from '../components/auth/password-field'
-import { SubmitButton } from '../components/auth/submit-button'
-import { authClient } from '../lib/auth-client'
-import { redirectIfAuthenticated } from '../lib/session'
+import { AuthCard } from '@/features/auth/components/auth-card'
+import { AuthField } from '@/features/auth/components/auth-field'
+import { FormAlert } from '@/components/ui/form-alert'
+import { PasswordField } from '@/features/auth/components/password-field'
+import { SubmitButton } from '@/components/ui/submit-button'
+import { authClient } from '@/lib/auth-client'
+import { redirectIfAuthenticated } from '@/features/auth/session'
 
 export const Route = createFileRoute('/register')({
   beforeLoad: redirectIfAuthenticated,

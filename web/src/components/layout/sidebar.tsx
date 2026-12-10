@@ -1,6 +1,6 @@
 import { Link } from '@tanstack/react-router'
 import { ChevronLeft, LayoutDashboard, LogOut, Ticket, X, type LucideIcon } from 'lucide-react'
-import { Logo } from '../brand/logo'
+import { Logo } from '@/components/brand/logo'
 
 type NavItem = {
   to: '/dashboard' | '/tickets'
