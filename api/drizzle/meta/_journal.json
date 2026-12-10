@@ -15,6 +15,13 @@
       "when": 1796870818103,
       "tag": "0001_friendly_wolfpack",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796871777107,
+      "tag": "0002_clear_overlord",
+      "breakpoints": true
     }
   ]
 }
