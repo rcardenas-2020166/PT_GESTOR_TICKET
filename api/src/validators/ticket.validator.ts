@@ -8,7 +8,7 @@ const status = z.enum(ticketStatusEnum.enumValues)
 const title = z
     .string()
     .trim()
-    .min(5, 'El título debe tener almenos 5 caracteres')
+    .min(5, 'El título debe tener al menos 5 caracteres')
     .max(200, 'El título no puede superar los 200 caracteres')
 
 
@@ -30,7 +30,7 @@ export const createTicketSchema = z.object({
     priority
 })
 
-const updateTicketSchema = createTicketSchema
+export const updateTicketSchema = createTicketSchema
     .partial()
     .refine((data) => Object.values(data).some((value) => value !== undefined),
     {
