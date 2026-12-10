@@ -11,7 +11,7 @@ export const ticketStatusHistory = pgTable(
         // borrar el historial en conjunto con el ticket //
         ticketId : uuid('ticket_id').notNull().references(() => ticket.id, { onDelete : 'cascade' }),
         // el usuario con ticket no se borra //
-        changeBy : text('change_by').notNull().references(() => user.id, { onDelete : 'restrict'}),
+        changedBy : text('changed_by').notNull().references(() => user.id, { onDelete : 'restrict'}),
         fromStatus : ticketStatusEnum('from_status'),
         toStatus : ticketStatusEnum('to_status').notNull(),
         changedAt : timestamp('changed_at', { withTimezone : true }).defaultNow().notNull()

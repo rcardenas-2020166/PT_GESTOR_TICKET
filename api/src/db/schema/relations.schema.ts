@@ -17,8 +17,20 @@ export const ticketsRelations = relations(ticket, ({ one, many }) => ({
         references : [user.id],
         relationName : 'ticket_assignee',
     }),
-    comment : many(comment),
+    comments : many(comment),
     statusHistory : many(ticketStatusHistory)
+}))
+
+
+export const commentRelations = relations(comment, ({ one }) => ({
+    ticket : one(ticket, {
+        fields : [comment.ticketId],
+        references : [ticket.id]
+    }),
+    author : one(user , {
+        fields  : [comment.userId],
+        references : [user.id]
+    })
 }))
 
 
@@ -28,7 +40,7 @@ export const ticketStatusHistoryRelations = relations(ticketStatusHistory, ({one
         references : [ticket.id]
     }),
     changedByUser : one (user, {
-        fields : [ticketStatusHistory.changeBy],
+        fields : [ticketStatusHistory.changedBy],
         references : [user.id]
     })
 }))
