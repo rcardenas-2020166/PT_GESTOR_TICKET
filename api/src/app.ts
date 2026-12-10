@@ -10,6 +10,8 @@ import type { AppEnv } from './types'
 // routes //
 import { healthRoutes } from './routes/health.routes'
 import { authRoutes } from './routes/auth.routes'
+import { ticketRoutes } from './routes/ticket.routes'
+import { userRoutes } from './routes/user.routes'
 
 export const app = new Hono<AppEnv>()
 
@@ -31,6 +33,8 @@ app.use(
 // Endpoints - rutas //
 app.route('/api/health', healthRoutes)
 app.route('/api/auth', authRoutes)
+app.route('/api/tickets', ticketRoutes)
+app.route('/api/users', userRoutes)
 
 app.notFound((c) =>
   c.json({ error: { code: 'NOT_FOUND', message: 'Ruta no encontrada' } }, 404),

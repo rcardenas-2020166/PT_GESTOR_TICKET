@@ -37,6 +37,13 @@ export const updateTicketSchema = createTicketSchema
         message : 'Envía un campo para actualizar'
     })
 
+ 
+export const assignTicketSchema = z.object({
+    assigneeId : z.string().trim().min(1, 'El agente no es válido').optional()
+})
+
+    
+
 export const changeTicketStatusSchema = z.object({
     status
 })
@@ -55,3 +62,4 @@ export const listTicketQuerySchema = z.object({
 export type CreateTicketInput = z.infer<typeof createTicketSchema>
 export type UpdateTicketInput = z.infer<typeof updateTicketSchema>
 export type ListTicketQuery = z.infer<typeof listTicketQuerySchema>
+export type AssignTicketInput = z.infer<typeof assignTicketSchema>

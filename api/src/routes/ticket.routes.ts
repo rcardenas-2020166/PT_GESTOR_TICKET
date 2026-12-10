@@ -1,0 +1,58 @@
+import { Hono } from 'hono';
+import { requireAuth } from '../middleware/require-auth';
+import { requireRole } from '../middleware/require-role';
+import { validate } from '../middleware/validate';
+import {
+    assignTicket,
+    createTicket,
+    getTicketDetail,
+    listTickets,
+    updateTicket
+} from '../services/ticket.service'
+import type { AppEnv } from '../types'
+import { assignTicketSchema, createTicketSchema, listTicketQuerySchema, ticketIdParamSchema, updateTicketSchema } from '../validators/ticket.validator';
+
+export const ticketRoutes = new Hono<AppEnv>()
+// requiere tener una session activa
+ticketRoutes.use(requireAuth)
+
+// get de tickets //
+ticketRoutes.get('/', validate('query', listTicketQuerySchema), async (c) => {
+    const tickets = await listTickets(c.get('user'), c.req.valid('query'))
+    return c.json({ data : tickets })
+})
+
+// crear //
+ticketRoutes.post('/', validate('json', createTicketSchema), async (c) => {
+    const created = await createTicket(c.get('user'), c.req.valid('json'))
+    return c.json({ data : created }, 201)
+})
+
+// detalle //
+ticketRoutes.get('/:id', validate('param', ticketIdParamSchema), async (c) => {
+    const detail = await getTicketDetail(c.get('user'), c.req.valid('param').id)
+    return c.json({ data : detail })
+})
+
+// editar //
+ticketRoutes.patch(
+    '/:id',
+    validate('param', ticketIdParamSchema),
+    validate('json', updateTicketSchema),
+    async (c) => {
+        const updated = await updateTicket(c.get('user'), c.req.valid('param').id, c.req.valid('json'))
+        return c.json({ data : updated })
+    }
+)
+
+// asignar (solo agentes) //
+ticketRoutes.patch(
+    '/:id/assign',
+    requireRole('agent'),
+    validate('param', ticketIdParamSchema),
+    validate('json', assignTicketSchema),
+    async (c) => {
+        const updated = await assignTicket(c.get('user'), c.req.valid('param').id, c.req.valid('json'))
+        return c.json({ data : updated })
+    }
+)
