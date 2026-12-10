@@ -23,7 +23,7 @@ export const auth = betterAuth({
                 required : false,
                 defaultValue : 'employee',
                 // elegir rol al momento del registro
-                input : true
+                input : false
             }
         }
     }
