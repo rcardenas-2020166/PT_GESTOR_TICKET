@@ -18,6 +18,7 @@ type SidebarProps = {
   isCollapsed: boolean
   onClose: () => void
   onToggleCollapsed: () => void
+  onLogout: () => void
   user: { name: string; roleLabel: string }
 }
 
@@ -32,7 +33,7 @@ function getInitials(name: string) {
     .join('')
 }
 
-export function Sidebar({ isOpen, isCollapsed, onClose, onToggleCollapsed, user }: Readonly<SidebarProps>) {
+export function Sidebar({ isOpen, isCollapsed, onClose, onLogout, onToggleCollapsed, user }: Readonly<SidebarProps>) {
   // El modo comprimido solo aplica en escritorio (lg:); en móvil el drawer siempre va completo //
   const whenCollapsed = (classes: string) => (isCollapsed ? classes : '')
 
@@ -103,6 +104,7 @@ export function Sidebar({ isOpen, isCollapsed, onClose, onToggleCollapsed, user 
               type="button"
               aria-label="Cerrar sesión"
               title="Cerrar sesión"
+              onClick={ onLogout }
               className="flex size-8 shrink-0 items-center justify-center rounded-lg text-icon transition-colors hover:bg-red-500/10 hover:text-red-600 dark:hover:text-red-400"
             >
               <LogOut className="size-4" />

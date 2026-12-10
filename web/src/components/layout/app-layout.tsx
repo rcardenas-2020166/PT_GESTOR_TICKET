@@ -1,16 +1,19 @@
-import { Outlet } from '@tanstack/react-router'
+import { Outlet, useRouteContext, useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
+import { authClient } from '../../lib/auth-client'
+import { roleLabels } from '../../lib/session'
 import { readStorage, writeStorage } from '../../lib/storage'
 import { Footer } from './footer'
 import { Sidebar } from './sidebar'
 import { Topbar } from './topbar'
 
-// Usuario temporal hasta conectar la sesión de Better Auth //
-const placeholderUser = { name: 'Usuario Demo', roleLabel: 'Empleado' }
-
 const SIDEBAR_COLLAPSED_KEY = 'sidebar-collapsed'
 
 export function AppLayout() {
+  // usuario logeado //
+  const { user } = useRouteContext({ from : '/_app' })
+  const navigate = useNavigate()
+
   // drawer en móvil //
   const [isSidebarOpen, setIsSidebarOpen] = useState(false)
   // sidebar comprimido en escritorio (se recuerda entre visitas) //
@@ -24,6 +27,11 @@ export function AppLayout() {
     setIsSidebarCollapsed(nextValue)
   }
 
+  async function handleLogout(){
+    await authClient.signOut()
+    await navigate({ to: '/login'})
+  }
+
   return (
     <div className="min-h-screen">
       <Sidebar
@@ -31,7 +39,8 @@ export function AppLayout() {
         isCollapsed={isSidebarCollapsed}
         onClose={() => setIsSidebarOpen(false)}
         onToggleCollapsed={toggleSidebarCollapsed}
-        user={placeholderUser}
+        onLogout={handleLogout}
+        user={{ name: user.name, roleLabel: roleLabels[user.role] }}
       />
 
       <div
