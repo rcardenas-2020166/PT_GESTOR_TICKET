@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate } from '@tanstack/react-router'
+import { createFileRoute, useNavigate, Link } from '@tanstack/react-router'
 import { Mail } from 'lucide-react'
 import { useState, type SubmitEvent } from 'react'
 import { authClient } from '../lib/auth-client'
@@ -52,7 +52,17 @@ function LoginPage() {
   }
 
   return (
-    <AuthCard title="Inicia sesión" description="Ingresa con tu correo para continuar.">
+    <AuthCard 
+      title="Inicia Sesión" description="Ingresa con tu correo para continuar."
+      footer={
+          <>
+            ¿No tienes cuenta?{' '}
+            <Link to="/register" className="font-medium text-accent hover:underline">
+              Regístrate
+            </Link>
+          </>
+        }
+    >
       <form onSubmit={handleSubmit} className="space-y-5">
         {errorMessage && <FormAlert message={errorMessage} />}
 
@@ -75,10 +85,10 @@ function LoginPage() {
           autoComplete="current-password"
           value={password}
           onChange={(event) => setPassword(event.target.value)}
-          placeholder="••••••••"
+          placeholder="********"
         />
 
-        <SubmitButton isLoading={isSubmitting} label="Ingresar" loadingLabel="Ingresando …" />
+        <SubmitButton isLoading={isSubmitting} label="Ingresar" loadingLabel="Ingresando ..." />
       </form>
     </AuthCard>
   )
