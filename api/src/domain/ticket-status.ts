@@ -32,7 +32,7 @@ export function assertValidTransition(from : TicketStatus, to : TicketStatus) : 
     {
         throw new AppError(
             409,
-            'INVALIDA_STATUS_TRANSITION',
+            'INVALID_STATUS_TRANSITION',
             `No se puede cambiar un ticket de "${StatusLabels[from]}" a "${StatusLabels[to]}"`
         )
     }
