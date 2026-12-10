@@ -1,4 +1,5 @@
 export * from './enums.schema'
 export * from './auth.schema'
-export * from './tickets.schema'
+export * from './ticket.schema'
 export * from './comment.schema'
+export * from './ticket-status-history.schema'
