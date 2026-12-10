@@ -39,7 +39,16 @@ app.notFound((c) =>
 app.onError((err, c) => 
   {
     if (err instanceof AppError) {
-      return c.json({ error: { code: err.code, message: err.message } }, err.status)
+      return c.json(
+        { 
+          error: { 
+            code: err.code, 
+            message: err.message,
+            ...(err.details && { details : err.details })
+          } 
+        }, 
+        err.status
+      )
     }
 
     if (err instanceof HTTPException) {
