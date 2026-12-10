@@ -6,7 +6,7 @@ import { ticket } from './ticket.schema'
 
 // estas relacones para usar el with
 
-export const ticketsRelations = relations(ticket, ({ one, many }) => ({
+export const ticketRelations = relations(ticket, ({ one, many }) => ({
     creator : one( user, {
         fields : [ticket.createdBy],
         references : [user.id],
