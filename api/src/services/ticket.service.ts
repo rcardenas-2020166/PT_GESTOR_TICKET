@@ -134,7 +134,7 @@ export async function assignTicket(actor : AuthUser, ticketId : string, input : 
     
     if(current.status === 'resolved' || current.status === 'closed')
     {
-        throw conflict('No se puede asignar un ticket resuelto a cerrado')
+        throw conflict('No se puede asignar un ticket resuelto o cerrado')
     }
     
     const assigneeId = input.assigneeId ?? actor.id
