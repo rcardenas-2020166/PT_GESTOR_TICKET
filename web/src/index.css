@@ -1,22 +1,64 @@
 @import "tailwindcss";
 
-/* paleta de colores globales */
-@theme {
-  --color-page: #f3f6fb;
-  --color-surface: #ffffff;
-  --color-line: #e1e6ee;
-  --color-body: #2e2e2e;
-  --color-strong: #0f1624;
-  --color-icon: #666666;
-  --color-label: #8a919c;
-  --color-hover: #edf1f7;
-  --color-active: #dbe7fb;
-  --color-active-fg: #1e3a8a;
-  --color-accent: #1d4ed8;
+/* dark: solo aplica cuando <html> tiene la clase .dark (no la preferencia del sistema) */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* paleta de colores globales: modo claro (por defecto) */
+:root {
+  --ui-page: #f3f6fb;
+  --ui-surface: #ffffff;
+  --ui-line: #e1e6ee;
+  --ui-body: #2e2e2e;
+  --ui-strong: #0f1624;
+  --ui-icon: #666666;
+  --ui-label: #8a919c;
+  --ui-hover: #edf1f7;
+  --ui-active: #dbe7fb;
+  --ui-active-fg: #1e3a8a;
+  --ui-accent: #1d4ed8;
+}
+
+/* paleta de colores globales: modo oscuro */
+.dark {
+  color-scheme: dark;
+  --ui-page: #0b1220;
+  --ui-surface: #111a2b;
+  --ui-line: #1f2a3d;
+  --ui-body: #d6deeb;
+  --ui-strong: #ffffff;
+  --ui-icon: #94a3b8;
+  --ui-label: #64748b;
+  --ui-hover: #18233a;
+  --ui-active: rgb(59 130 246 / 0.16);
+  --ui-active-fg: #bfdbfe;
+  --ui-accent: #3b82f6;
+}
+
+/* tokens de Tailwind: generan bg-surface, text-strong, border-line, etc. y leen la paleta activa */
+@theme inline {
+  --color-page: var(--ui-page);
+  --color-surface: var(--ui-surface);
+  --color-line: var(--ui-line);
+  --color-body: var(--ui-body);
+  --color-strong: var(--ui-strong);
+  --color-icon: var(--ui-icon);
+  --color-label: var(--ui-label);
+  --color-hover: var(--ui-hover);
+  --color-active: var(--ui-active);
+  --color-active-fg: var(--ui-active-fg);
+  --color-accent: var(--ui-accent);
 }
 
 @layer base {
   body {
     @apply bg-page text-body antialiased;
   }
+}
+
+/* Mientras se cambia de tema se apagan las transiciones: los colores cambian de golpe, sin animación */
+.theme-switching,
+.theme-switching *,
+.theme-switching *::before,
+.theme-switching *::after {
+  transition: none !important;
 }
