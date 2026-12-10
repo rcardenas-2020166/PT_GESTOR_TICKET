@@ -1,6 +1,6 @@
 import { createFileRoute, redirect } from '@tanstack/react-router'
 import { AppLayout } from '../components/layout/app-layout'
-import { getSession, getSessionUser } from '../lib/session'
+import { getSessionUser } from '../lib/session'
 
 // Layout sin path envuelve las rutas privadas con sidebar, topbar y footer //
 export const Route = createFileRoute('/_app')({

@@ -11,7 +11,7 @@ export const Route = createFileRoute('/login')({
 
   beforeLoad : async () => {
     const user = await getSessionUser()
-    if (!user)
+    if (user)
       {
         throw redirect({ to : '/dashboard'})
       }
