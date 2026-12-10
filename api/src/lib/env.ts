@@ -40,6 +40,15 @@ function parseDatabaseUrl (value : string) : string
     return value
 }
 
+// parseo del secreto en base 32 caracteres de firma //
+function parseSecret(value : string) : string 
+{
+    if (value.length < 32) {
+        throw new Error('BETTER_AUTH_SECRET debe tener al menos 32 caracteres')
+    }
+  return value
+}
+
 // variable de ambiente //
 const nodeEnv = process.env.NODE_ENV ?? 'development'
 
@@ -48,5 +57,7 @@ export const env =
     PORT: parsePort(process.env.PORT, 3000),
     DATABASE_URL: required('DATABASE_URL'),
     WEB_ORIGIN: required('WEB_ORIGIN'),
+    BETTER_AUTH_SECRET : required('BETTER_AUTH_SECRET'),
+    BETTER_AUTH_URL: required('BETTER_AUTH_URL'),
     IS_PRODUCTION: nodeEnv === 'production'
 } as const
