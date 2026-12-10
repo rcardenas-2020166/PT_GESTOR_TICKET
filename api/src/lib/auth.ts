@@ -12,7 +12,8 @@ export const auth = betterAuth({
     trustedOrigins : [env.WEB_ORIGIN],
     emailAndPassword : {
         enabled : true,
-        minPasswordLength : 0
+        minPasswordLength : 8,
+        maxPasswordLength : 128
     },
 
     user : {
