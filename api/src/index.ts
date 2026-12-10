@@ -11,8 +11,7 @@ import { AppError } from './lib/error'
 import { requireAuth } from './middleware/require-auth'
 import type { AppEnv } from './types'
 
-const app = new Hono();
-
+const app = new Hono<AppEnv>()
 // uso de loggers //
 app.use(logger())
 // uso de cabeceras //
