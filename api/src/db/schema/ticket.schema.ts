@@ -12,8 +12,8 @@ export const ticket = pgTable(
         priority : ticketPriorityEnum('priority').notNull(),
         status : ticketStatusEnum('status').default('open').notNull(),
 
-        // metadatos de quien creo el ticket //
-        createdBy : text('created_by').notNull().references(() => user.id, { onDelete : 'cascade'}),
+        // metadatos de quien creo el ticket // // no borrarlo
+        createdBy : text('created_by').notNull().references(() => user.id, { onDelete : 'restrict'}),
         // metadato a quien se asigno el ticket //
         assignedTo: text('assigned_to').references(() => user.id, { onDelete: 'set null' }),
         // metadatos de tiempo //
