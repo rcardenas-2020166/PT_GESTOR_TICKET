@@ -8,31 +8,13 @@ import { PasswordField } from '@/features/auth/components/password-field'
 import { SubmitButton } from '@/components/ui/submit-button'
 import { authClient } from '@/lib/auth-client'
 import { redirectIfAuthenticated } from '@/features/auth/session'
+import { getAuthErrorMessage } from '@/features/auth/auth-errors'
+import { getFirstIssueMessage, MIN_PASSWORD_LENGTH, registerSchema } from '@/features/auth/auth-schemas'
 
 export const Route = createFileRoute('/register')({
   beforeLoad: redirectIfAuthenticated,
   component: RegisterPage,
 })
-
-const MIN_PASSWORD_LENGTH = 8
-
-// Valida en el navegador antes de llamar al api el api vuelve a validar igual //
-function validateForm(name: string, password: string, confirmPassword: string) {
-  if (name.trim().length < 2) return 'Escribe tu nombre completo.'
-  if (password.length < MIN_PASSWORD_LENGTH) return `La contraseña debe tener al menos ${MIN_PASSWORD_LENGTH} caracteres.`
-  if (password !== confirmPassword) return 'Las contraseñas no coinciden.'
-  return null
-}
-
-// Traduce la respuesta de Better Auth a un mensaje para el usuario //
-function getRegisterErrorMessage(error: { status: number; code?: string }) {
-  if (error.code === 'USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL') return 'Ya existe una cuenta con ese correo.'
-  if (error.code === 'INVALID_EMAIL') return 'El correo no es válido.'
-  if (error.code === 'PASSWORD_TOO_SHORT') return `La contraseña debe tener al menos ${MIN_PASSWORD_LENGTH} caracteres.`
-  if (error.status === 429) return 'Demasiados intentos. Espera un momento e inténtalo de nuevo.'
-  if (error.status >= 500) return 'El servidor no está disponible. Inténtalo más tarde.'
-  return 'No pudimos crear tu cuenta. Inténtalo de nuevo.'
-}
 
 function RegisterPage() {
   const navigate = useNavigate()
@@ -46,9 +28,10 @@ function RegisterPage() {
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
 
-    const validationError = validateForm(name, password, confirmPassword)
-    if (validationError) {
-      setErrorMessage(validationError)
+    // valida en el navegador con las mismas reglas del servidor //
+    const result = registerSchema.safeParse({ name, email, password, confirmPassword })
+    if (!result.success) {
+      setErrorMessage(getFirstIssueMessage(result.error))
       return
     }
 
@@ -56,11 +39,12 @@ function RegisterPage() {
     setIsSubmitting(true)
 
     try {
-      // toda cuenta nueva es de empleado el rol lo decide el servidor //
-      const { error } = await authClient.signUp.email({ name: name.trim(), email, password })
+      // toda cuenta nueva es de empleado, el rol lo decide el servidor //
+      const { name: validName, email: validEmail, password: validPassword } = result.data
+      const { error } = await authClient.signUp.email({ name: validName, email: validEmail, password: validPassword })
 
       if (error) {
-        setErrorMessage(getRegisterErrorMessage(error))
+        setErrorMessage(getAuthErrorMessage(error))
         return
       }
 
@@ -86,7 +70,8 @@ function RegisterPage() {
         </>
       }
     >
-      <form onSubmit={handleSubmit} className="space-y-5">
+      {/* noValidate: los mensajes salen de zod, en español y en la misma alerta */}
+      <form onSubmit={handleSubmit} noValidate className="space-y-5">
         {errorMessage && <FormAlert message={errorMessage} />}
 
         <AuthField

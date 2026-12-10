@@ -8,20 +8,14 @@ import { FormAlert } from '@/components/ui/form-alert'
 import { AuthField } from '@/features/auth/components/auth-field'
 import { PasswordField } from '@/features/auth/components/password-field'
 import { SubmitButton } from '@/components/ui/submit-button'
+import { getAuthErrorMessage } from '@/features/auth/auth-errors'
+import { getFirstIssueMessage, loginSchema } from '@/features/auth/auth-schemas'
 
 export const Route = createFileRoute('/login')({
   // con sesión no mostar el login
   beforeLoad : redirectIfAuthenticated,
   component: LoginPage,
 })
-
-// Traduce la respuesta de Better Auth a un mensaje útil para el usuario //
-function getLoginErrorMessage(status: number) {
-  if (status === 401) return 'Correo o contraseña incorrectos.'
-  if (status === 429) return 'Demasiados intentos. Espera un momento e inténtalo de nuevo.'
-  if (status >= 500) return 'El servidor no está disponible. Inténtalo más tarde.'
-  return 'No pudimos iniciar sesión. Inténtalo de nuevo.'
-}
 
 function LoginPage() {
   const navigate = useNavigate()
@@ -32,14 +26,22 @@ function LoginPage() {
 
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
+
+    // valida en el navegador con las mismas reglas del servidor //
+    const result = loginSchema.safeParse({ email, password })
+    if (!result.success) {
+      setErrorMessage(getFirstIssueMessage(result.error))
+      return
+    }
+
     setErrorMessage(null)
     setIsSubmitting(true)
 
     try {
-      const { error } = await authClient.signIn.email({ email, password })
+      const { error } = await authClient.signIn.email(result.data)
 
       if (error) {
-        setErrorMessage(getLoginErrorMessage(error.status))
+        setErrorMessage(getAuthErrorMessage(error))
         return
       }
 
@@ -63,7 +65,8 @@ function LoginPage() {
           </>
         }
     >
-      <form onSubmit={handleSubmit} className="space-y-5">
+      {/* noValidate: los mensajes salen de zod, en español y en la misma alerta */}
+      <form onSubmit={handleSubmit} noValidate className="space-y-5">
         {errorMessage && <FormAlert message={errorMessage} />}
 
         <AuthField
