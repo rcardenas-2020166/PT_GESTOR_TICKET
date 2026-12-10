@@ -33,12 +33,6 @@ app.use(
 app.route('/api/health', healthRoutes)
 app.route('/api/auth', authRoutes)
 
-
-// Rutas que necesita el Better Auth //
-app.on(['GET', 'POST'],  '/api/auth/*', (c) => auth.handler(c.req.raw))
-// Usuario Autenticado segun la session //
-app.get('/api/me', requireAuth, (c) => c.json({ user : c.get('user')}))
-
 app.notFound((c) =>
   c.json({ error: { code: 'NOT_FOUND', message: 'Ruta no encontrada' } }, 404),
 )
