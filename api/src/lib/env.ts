@@ -1,3 +1,4 @@
+// valida una variable que debe de ser obligatoria para el arranque
 function required(name : string) : string
 {
     const value = process.env[name]
@@ -8,6 +9,7 @@ function required(name : string) : string
     return value;
 }
 
+// convierte el puerto del env a entero positivo //
 function parsePort(value : string | undefined, fallback : number) : number
 {
     if (!value) return fallback
@@ -19,9 +21,32 @@ function parsePort(value : string | undefined, fallback : number) : number
     return port;
 }
 
+// validación del host de base de datos //
+function parseDatabaseUrl (value : string) : string
+{
+    let url : URL
+    try
+    {
+        url = new URL(value);
+    }
+    catch
+    {
+        throw new Error('DATABASE_URL no tiene un formato de URL válido')
+    }
+     if (url.protocol !== 'postgres:' && url.protocol !== 'postgresql:') 
+    {
+        throw new Error('DATABASE_URL debe usar el protocolo postgres://')
+    }
+    return value
+}
+
+// variable de ambiente //
+const nodeEnv = process.env.NODE_ENV ?? 'development'
+
 export const env = 
 {
     PORT: parsePort(process.env.PORT, 3000),
     DATABASE_URL: required('DATABASE_URL'),
-    WEB_ORIGIN: required('WEB_ORIGIN')
+    WEB_ORIGIN: required('WEB_ORIGIN'),
+    IS_PRODUCTION: nodeEnv === 'production'
 } as const
