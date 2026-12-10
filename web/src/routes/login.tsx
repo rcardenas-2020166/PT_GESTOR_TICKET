@@ -1,11 +1,21 @@
-import { createFileRoute, useNavigate } from '@tanstack/react-router'
+import { createFileRoute, useNavigate, redirect } from '@tanstack/react-router'
 import { AlertCircle, Eye, EyeOff, Loader2, Lock, Mail, Moon, Sun } from 'lucide-react'
 import { useState, type SubmitEvent } from 'react'
 import { Logo } from '../components/brand/logo'
 import { useTheme } from '../hooks/use-theme'
 import { authClient } from '../lib/auth-client'
+import { getSessionUser } from '../lib/session'
 
 export const Route = createFileRoute('/login')({
+  // con sesión no mostar el login
+
+  beforeLoad : async () => {
+    const user = await getSessionUser()
+    if (!user)
+      {
+        throw redirect({ to : '/dashboard'})
+      }
+  },
   component: LoginPage,
 })
 
