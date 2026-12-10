@@ -22,5 +22,6 @@ function parsePort(value : string | undefined, fallback : number) : number
 export const env = 
 {
     PORT: parsePort(process.env.PORT, 3000),
-    DATABASE_URL: required('DATABASE_URL')
+    DATABASE_URL: required('DATABASE_URL'),
+    WEB_ORIGIN: required('WEB_ORIGIN')
 } as const

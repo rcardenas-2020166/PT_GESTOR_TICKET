@@ -2,6 +2,7 @@ import { Hono } from 'hono'
 import { logger } from 'hono/logger'
 import { HTTPException } from 'hono/http-exception'
 import { secureHeaders } from 'hono/secure-headers'
+import { cors } from 'hono/cors'
 import { env } from './lib/env'
 import { AppError } from './lib/error'
 
@@ -11,6 +12,16 @@ const app = new Hono();
 app.use(logger())
 // uso de cabeceras //
 app.use(secureHeaders())
+// config de cors //
+app.use(
+  '/api/*',
+  cors({
+    origin: env.WEB_ORIGIN,
+    credentials : true,
+    allowMethods: ['GET', 'POST', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowHeaders: ['Content-Type', 'Authorization'],
+  })
+)
 
 app.get('/api/health', (c) => c.json({ status : 'ok' }))
 
