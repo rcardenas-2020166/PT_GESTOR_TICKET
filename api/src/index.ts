@@ -1,10 +1,15 @@
+import { sql } from 'drizzle-orm'
 import { Hono } from 'hono'
-import { logger } from 'hono/logger'
-import { HTTPException } from 'hono/http-exception'
-import { secureHeaders } from 'hono/secure-headers'
 import { cors } from 'hono/cors'
+import { HTTPException } from 'hono/http-exception'
+import { logger } from 'hono/logger'
+import { secureHeaders } from 'hono/secure-headers'
+import { db } from './db'
+import { auth } from './lib/auth'
 import { env } from './lib/env'
 import { AppError } from './lib/error'
+import { requireAuth } from './middleware/require-auth'
+import type { AppEnv } from './types'
 
 const app = new Hono();
 
@@ -23,7 +28,21 @@ app.use(
   })
 )
 
-app.get('/api/health', (c) => c.json({ status : 'ok' }))
+// Endpoint de health corroborar up api y base de datos //
+app.get('/api/health', async (c) => {
+  await db.execute(sql`select 1`)
+  return c.json(
+    {
+      status : 'ok',
+      database : 'up'
+    }
+  )
+})
+
+// Rutas que necesita el Better Auth //
+app.on(['GET', 'POST'],  '/api/auth/*', (c) => auth.handler(c.req.raw))
+// Usuario Autenticado segun la session //
+app.get('/api/me', requireAuth, (c) => c.json({ user : c.get('user')}))
 
 app.notFound((c) =>
   c.json({ error: { code: 'NOT_FOUND', message: 'Ruta no encontrada' } }, 404),
