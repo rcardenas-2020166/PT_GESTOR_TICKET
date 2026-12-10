@@ -1,3 +1,3 @@
-export * from './enums'
-export * from './auth'
-export * from './tickets'
+export * from './enums.schema'
+export * from './auth.schema'
+export * from './tickets.schema'

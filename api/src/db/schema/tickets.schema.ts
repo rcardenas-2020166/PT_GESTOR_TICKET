@@ -1,6 +1,6 @@
 import { index, pgTable, text, timestamp, uuid, varchar } from 'drizzle-orm/pg-core'
-import { user } from './auth'
-import { ticketCategoryEnum, ticketPriorityEnum, ticketStatusEnum } from './enums'
+import { user } from './auth.schema'
+import { ticketCategoryEnum, ticketPriorityEnum, ticketStatusEnum } from './enums.schema'
 
 export const tickets = pgTable(
     'tickets',

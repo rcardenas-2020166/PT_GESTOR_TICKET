@@ -1,5 +1,5 @@
 import { boolean, index, pgTable, text, timestamp } from 'drizzle-orm/pg-core'
-import { userRoleEnum } from './enums'
+import { userRoleEnum } from './enums.schema'
 
 // Esquema de un Usuario //
 export const user = pgTable('user', {
