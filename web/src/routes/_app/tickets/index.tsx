@@ -10,13 +10,15 @@ import { TicketTable, TicketTableSkeleton } from '@/features/tickets/components/
 import { fetchTickets } from '@/features/tickets/ticket-api'
 import { buttonStyles } from '@/components/ui/button'
 import { navigation } from '@/config/navigation'
+import { Pagination } from '@/components/ui/pagination'
 
 
 // definir schema de tickets para api query params
 const ticketSearchSchema = z.object({
   status: z.enum(['open', 'in_progress', 'resolved', 'closed']).optional().catch(undefined),
   priority: z.enum(['critical', 'high', 'medium', 'low']).optional().catch(undefined),
-  category: z.enum(['hardware', 'software', 'network', 'access', 'other']).optional().catch(undefined)
+  category: z.enum(['hardware', 'software', 'network', 'access', 'other']).optional().catch(undefined),
+  page : z.coerce.number().int().min(1).optional().catch(undefined)
 })
 
 export const Route = createFileRoute('/_app/tickets/')({
@@ -54,7 +56,7 @@ function TicketLayout({ children }: Readonly<{ children : ReactNode }>)
 
 
 function TicketsPage() {
-  const tickets = Route.useLoaderData()
+  const { data : tickets, pagination } = Route.useLoaderData()
   const filters = Route.useSearch()
   const navigate = Route.useNavigate()
   const { user } = Route.useRouteContext()
@@ -63,7 +65,7 @@ function TicketsPage() {
 
   return (
     <TicketLayout>
-      <TicketFilters values={filters} onChange={(values) => navigate({ search: values })} />
+      <TicketFilters values={filters} onChange={(values) => navigate({ search: { ...values, page: undefined } })} />
 
       {tickets.length > 0 && (
         <TicketTable
@@ -80,6 +82,14 @@ function TicketsPage() {
           )}
         />
       )}
+      <Pagination
+        page={pagination.page}
+        pageSize={pagination.pageSize}
+        total={pagination.total}
+        totalPages={pagination.totalPages}
+        itemLabel="tickets"
+        onPageChange={(page) => navigate({ search: (previous) => ({ ...previous, page }) })}
+      />
 
       {tickets.length === 0 && hasFilters && (
         <EmptyState

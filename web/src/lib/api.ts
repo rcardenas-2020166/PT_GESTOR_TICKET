@@ -57,3 +57,19 @@ export async function apiFetch<T>(path : string, init : RequestInit = {}) : Prom
 
     return body as T
 }
+
+// datos de paginacion global //
+export type PaginationMeta = 
+{
+    page : number,
+    pageSize : number,
+    total : number,
+    totalPages : number
+}
+
+// respuesta de la paginacion
+export type Paginated<T> = 
+{
+    data : T[],
+    pagination : PaginationMeta
+}
