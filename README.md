@@ -9,6 +9,7 @@ Los empleados reportan problemas, los agentes de soporte los toman, les dan segu
 2. [Instalación y ejecución](#instalación-y-ejecución)
 3. [Estructura del proyecto](#estructura-del-proyecto)
 4. [Decisiones técnicas](#decisiones-técnicas)
+5. [Bonus](#bonus)
 
 ---
 
@@ -183,3 +184,10 @@ Better Auth con sesión en cookie `HttpOnly`: JavaScript no puede leer el token 
 ### Dashboard
 
 Las métricas se calculan con agregaciones de SQL (`GROUP BY`, `avg`) en `dashboard.service.ts`, en lugar de traer los tickets al API y contarlos en código, y las consultas se ejecutan en paralelo con `Promise.all`.
+
+## Bonus
+
+- **Historial de cambios de estado:** cada cambio guarda quién lo hizo, cuándo y de qué estado a cuál; se muestra como línea de tiempo en el detalle del ticket.
+- **Seed script:** `bun run db:seed` crea usuarios demo de ambos roles y tickets de ejemplo en todos los estados, con comentarios e historial. Es idempotente: se puede correr varias veces sin duplicar datos.
+- **Paginación** del listado de tickets en el API y en el frontend. El API devuelve `{ data, pagination }` con el total de resultados, contado con los mismos filtros del listado, y ordena por fecha y `id` para que ningún ticket se repita ni se pierda entre páginas. En el frontend, la página vive en la URL junto con los filtros y vuelve a la primera al cambiar un filtro.
+- **Docker Compose** para levantar PostgreSQL con las credenciales tomadas del `.env`.
