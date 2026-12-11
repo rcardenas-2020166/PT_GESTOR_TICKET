@@ -16,7 +16,7 @@ export async function listAgents()
 export async function listAssignableAgents(actorId : string)
 {
     return db.query.user.findMany({
-        where : and(eq(user.role , 'employee'), ne(user.id, actorId)),
+        where : and(eq(user.role , 'agent'), ne(user.id, actorId)),
         columns : { id : true, name : true, email : true },
         orderBy : asc(user.name)
     })
