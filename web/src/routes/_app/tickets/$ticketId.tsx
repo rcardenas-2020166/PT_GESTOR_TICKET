@@ -44,10 +44,10 @@ function TicketDetailPage() {
   async function runAction(action: () => Promise<void>, successMessage : string) {
     setIsBusy(true)
     setActionError(null)
-    toast.success(successMessage)
     try {
       await action()
       await router.invalidate()
+      toast.success(successMessage)
     } catch (error) {
       setActionError(error instanceof Error ? error.message : 'No se pudo completar la acción.')
     } finally {
