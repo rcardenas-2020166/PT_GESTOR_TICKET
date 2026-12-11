@@ -7,8 +7,8 @@ import { FormAlert } from '@/components/ui/form-alert'
 import { AuthField } from '@/features/auth/components/auth-field'
 import { PasswordField } from '@/features/auth/components/password-field'
 import { SubmitButton } from '@/components/ui/submit-button'
-import { getAuthErrorMessage } from '@/features/auth/auth-errors'
-import { getFirstIssueMessage, loginSchema } from '@/features/auth/auth-schemas'
+import { getAuthErrorField, getAuthErrorMessage } from '@/features/auth/auth-errors'
+import { getFieldErrors, loginSchema, type FieldErrors } from '@/features/auth/auth-schemas'
 import { getHomePath, redirectIfAuthenticated } from '@/features/auth/guard'
 
 export const Route = createFileRoute('/login')({
@@ -22,6 +22,7 @@ function LoginPage() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors<{ email: string; password: string }>>({})
   const [isSubmitting, setIsSubmitting] = useState(false)
 
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
@@ -30,10 +31,12 @@ function LoginPage() {
     // valida en el navegador con las mismas reglas del servidor //
     const result = loginSchema.safeParse({ email, password })
     if (!result.success) {
-      setErrorMessage(getFirstIssueMessage(result.error))
+      setFieldErrors(getFieldErrors(result.error))
+      setErrorMessage('Revisa los campos marcados.')
       return
     }
 
+    setFieldErrors({})
     setErrorMessage(null)
     setIsSubmitting(true)
 
@@ -41,6 +44,9 @@ function LoginPage() {
       const { data, error } = await authClient.signIn.email(result.data)
 
       if (error) {
+        // si el error es de un campo concreto también se marca en ese input //
+        const field = getAuthErrorField(error)
+        if (field) setFieldErrors({ [field]: getAuthErrorMessage(error) })
         setErrorMessage(getAuthErrorMessage(error))
         return
       }
@@ -77,7 +83,11 @@ function LoginPage() {
           required
           autoComplete="email"
           value={email}
-          onChange={(event) => setEmail(event.target.value)}
+          error={fieldErrors.email}
+          onChange={(event) => {
+            setEmail(event.target.value)
+            setFieldErrors((current) => ({ ...current, email: undefined }))
+          }}
           placeholder="nombre@empresa.com"
         />
 
@@ -87,7 +97,11 @@ function LoginPage() {
           required
           autoComplete="current-password"
           value={password}
-          onChange={(event) => setPassword(event.target.value)}
+          error={fieldErrors.password}
+          onChange={(event) => {
+            setPassword(event.target.value)
+            setFieldErrors((current) => ({ ...current, password: undefined }))
+          }}
           placeholder="********"
         />
 

@@ -18,6 +18,18 @@ const messagesByCode : Partial<Record<AuthErrorCode, string>> = {
 
 type AuthError = { status: number; code?: string }
 
+const fieldByCode : Partial<Record<AuthErrorCode, 'email' | 'password'>> = {
+    USER_ALREADY_EXISTS: 'email',
+    USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL: 'email',
+    INVALID_EMAIL: 'email',
+    PASSWORD_TOO_SHORT: 'password',
+    PASSWORD_TOO_LONG: 'password',
+}
+
+export function getAuthErrorField(error: AuthError) {
+  return error.code ? fieldByCode[error.code as AuthErrorCode] : undefined
+}
+
 export function getAuthErrorMessage(error: AuthError) {
   const message = error.code ? messagesByCode[error.code as AuthErrorCode] : undefined
   if (message) return message

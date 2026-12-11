@@ -21,8 +21,17 @@ export const registerSchema = z.object({
     path : ['confirmPassword']
 })
 
-// primer error
-export function getFirstIssueMessage(error : z.ZodError)
+// errores por campo de un formulario //
+export type FieldErrors<T> = Partial<Record<keyof T, string>>
+
+// convierte los errores de zod en un mensaje por campo //
+export function getFieldErrors<T>(error : z.ZodError<T>) : FieldErrors<T>
 {
-    return error.issues[0]?.message ?? 'Revisa los datos del formulario.'
+    const errors : FieldErrors<T> = {}
+    for (const issue of error.issues)
+    {
+        const field = issue.path[0] as keyof T
+        errors[field] ??= issue.message
+    }
+    return errors
 }

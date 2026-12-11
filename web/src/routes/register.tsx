@@ -7,8 +7,10 @@ import { FormAlert } from '@/components/ui/form-alert'
 import { PasswordField } from '@/features/auth/components/password-field'
 import { SubmitButton } from '@/components/ui/submit-button'
 import { authClient } from '@/lib/auth-client'
-import { getAuthErrorMessage } from '@/features/auth/auth-errors'
-import { getFirstIssueMessage, MIN_PASSWORD_LENGTH, registerSchema } from '@/features/auth/auth-schemas'
+import { getAuthErrorField, getAuthErrorMessage } from '@/features/auth/auth-errors'
+import { getFieldErrors, MIN_PASSWORD_LENGTH, registerSchema, type FieldErrors } from '@/features/auth/auth-schemas'
+
+type RegisterFields = { name: string; email: string; password: string; confirmPassword: string }
 import { getHomePath, redirectIfAuthenticated } from '@/features/auth/guard'
 
 export const Route = createFileRoute('/register')({
@@ -23,7 +25,13 @@ function RegisterPage() {
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors<RegisterFields>>({})
   const [isSubmitting, setIsSubmitting] = useState(false)
+
+  // al escribir en un campo se borra su error //
+  function clearFieldError(field: keyof RegisterFields) {
+    setFieldErrors((current) => ({ ...current, [field]: undefined }))
+  }
 
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -31,10 +39,12 @@ function RegisterPage() {
     // valida en el navegador con las mismas reglas del servidor //
     const result = registerSchema.safeParse({ name, email, password, confirmPassword })
     if (!result.success) {
-      setErrorMessage(getFirstIssueMessage(result.error))
+      setFieldErrors(getFieldErrors(result.error))
+      setErrorMessage('Revisa los campos marcados.')
       return
     }
 
+    setFieldErrors({})
     setErrorMessage(null)
     setIsSubmitting(true)
 
@@ -44,6 +54,9 @@ function RegisterPage() {
       const { data, error } = await authClient.signUp.email({ name: validName, email: validEmail, password: validPassword })
 
       if (error) {
+        // si el error es de un campo concreto también se marca en ese input //
+        const field = getAuthErrorField(error)
+        if (field) setFieldErrors({ [field]: getAuthErrorMessage(error) })
         setErrorMessage(getAuthErrorMessage(error))
         return
       }
@@ -82,7 +95,11 @@ function RegisterPage() {
           required
           autoComplete="name"
           value={name}
-          onChange={(event) => setName(event.target.value)}
+          error={fieldErrors.name}
+          onChange={(event) => {
+            setName(event.target.value)
+            clearFieldError('name')
+          }}
           placeholder="Nombre y apellido"
         />
 
@@ -94,7 +111,11 @@ function RegisterPage() {
           required
           autoComplete="email"
           value={email}
-          onChange={(event) => setEmail(event.target.value)}
+          error={fieldErrors.email}
+          onChange={(event) => {
+            setEmail(event.target.value)
+            clearFieldError('email')
+          }}
           placeholder="nombre@empresa.com"
         />
 
@@ -105,7 +126,11 @@ function RegisterPage() {
           minLength={MIN_PASSWORD_LENGTH}
           autoComplete="new-password"
           value={password}
-          onChange={(event) => setPassword(event.target.value)}
+          error={fieldErrors.password}
+          onChange={(event) => {
+            setPassword(event.target.value)
+            clearFieldError('password')
+          }}
           placeholder="********"
           hint={`Mínimo ${MIN_PASSWORD_LENGTH} caracteres.`}
         />
@@ -116,7 +141,11 @@ function RegisterPage() {
           required
           autoComplete="new-password"
           value={confirmPassword}
-          onChange={(event) => setConfirmPassword(event.target.value)}
+          error={fieldErrors.confirmPassword}
+          onChange={(event) => {
+            setConfirmPassword(event.target.value)
+            clearFieldError('confirmPassword')
+          }}
           placeholder="********"
         />
 
