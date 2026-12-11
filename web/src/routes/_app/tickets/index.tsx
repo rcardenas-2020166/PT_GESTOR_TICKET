@@ -1,14 +1,102 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, useRouter, type ErrorComponentProps } from '@tanstack/react-router'
+import { Ticket } from 'lucide-react'
+import type { ReactNode } from 'react'
+import { z } from 'zod'
+import { Button } from '@/components/ui/button'
+import { EmptyState } from '@/components/ui/empty-state'
+import { ErrorState } from '@/components/ui/error-state'
+import { PageHeader } from '@/components/ui/page-header'
+import { TicketFilters } from '@/features/tickets/components/ticket-filters'
+import { TicketTable, TicketTableSkeleton } from '@/features/tickets/components/ticket-table'
+import { fetchTickets } from '@/features/tickets/ticket-api'
 
-export const Route = createFileRoute('/_app/tickets/')({
-  staticData: { title: 'Tickets' },
-  component: TicketsPage,
+
+// definir schema de tickets para api query params
+const ticketSearchSchema = z.object({
+  status: z.enum(['open', 'in_progress', 'resolved', 'closed']).optional().catch(undefined),
+  priority: z.enum(['critical', 'high', 'medium', 'low']).optional().catch(undefined),
+  category: z.enum(['hardware', 'software', 'network', 'access', 'other']).optional().catch(undefined)
 })
 
+export const Route = createFileRoute('/_app/tickets/')({
+  staticData : { title : 'Tickets Registrados' },
+  validateSearch : ticketSearchSchema,
+  // ejecutar el loader por cada filtro //
+  loaderDeps: ({ search }) => search,
+  loader: ({ deps }) => fetchTickets(deps),
+  pendingComponent: TicketsPending,
+  errorComponent: TicketsError,
+  component: TicketsPage
+})
+
+
+function TicketLayout({ children }: Readonly<{ children : ReactNode }>)
+{
+  const { user } = Route.useRouteContext()
+  const isAgent = user.role === 'agent'
+
+   return (
+    <>
+      <PageHeader
+        title={isAgent ? 'Tickets Registrados' : 'Mis Tickets'}
+        description={isAgent ? 'Solicitudes de soporte de todo el equipo.' : 'Solicitudes de soporte que has creado.'}
+      />
+      <div className="overflow-hidden rounded-xl border border-line bg-surface">{children}</div>
+    </>
+  )
+}
+
+
 function TicketsPage() {
+  const tickets = Route.useLoaderData()
+  const filters = Route.useSearch()
+  const navigate = Route.useNavigate()
+  const { user } = Route.useRouteContext()
+
+  const hasFilters = Boolean(filters.status || filters.priority || filters.category)
+
   return (
-    <div className="rounded-xl border border-line bg-surface p-6 text-sm text-label">
-      Aquí irá el listado de tickets con filtros.
-    </div>
+    <TicketLayout>
+      <TicketFilters values={filters} onChange={(values) => navigate({ search: values })} />
+
+      {tickets.length > 0 && <TicketTable tickets={tickets} showRequester={user.role === 'agent'} />}
+
+      {tickets.length === 0 && hasFilters && (
+        <EmptyState
+          icon={Ticket}
+          title="No hay tickets con estos filtros"
+          description="Prueba con otros filtros o límpialos para ver todos."
+         
+        />
+      )}
+
+      {tickets.length === 0 && !hasFilters && (
+        <EmptyState icon={Ticket} title="Aún no hay tickets" description="Cuando se reporte un problema aparecerá aquí." />
+      )}
+    </TicketLayout>
+  )
+}
+
+
+function TicketsPending()
+{
+  return(
+    <TicketLayout>
+      <TicketTableSkeleton />
+    </TicketLayout>
+  )
+}
+
+
+function TicketsError({ error }: Readonly<ErrorComponentProps>) 
+{
+  const router = useRouter()
+    return (
+    <TicketLayout>
+      <ErrorState
+        message={error instanceof Error ? error.message : 'Error desconocido'}
+        onRetry={() => router.invalidate()}
+      />
+    </TicketLayout>
   )
 }
