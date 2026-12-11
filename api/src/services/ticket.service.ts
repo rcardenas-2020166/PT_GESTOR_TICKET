@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, type SQL } from 'drizzle-orm'
+import { and, asc, desc, eq, count type SQL } from 'drizzle-orm'
 import { db } from '../db'
 import { ticket, ticketStatusHistory, user, type TicketStatus } from '../db/schema'
 import { assertValidTransition } from '../domain/ticket-status'
@@ -71,11 +71,32 @@ export async function listTickets(actor : AuthUser, query : ListTicketQuery)
     if (query.priority) conditions.push(eq(ticket.priority, query.priority))
     if (query.category) conditions.push(eq(ticket.category, query.category))
 
-    return db.query.ticket.findMany({
-        where : and(...conditions),
-        with : { creator : userSummary, assignee : userSummary },
-        orderBy : desc(ticket.createdAt)
-    })
+    // cambios para paginacion
+    const where = and(...conditions)
+
+    const [ items, [totals]] = await Promise.all([
+        db.query.ticket.findMany({
+            where,
+            with : { creator : userSummary, assignee : userSummary },
+            // desempate id estable entre paginas
+            orderBy : [desc(ticket.createdAt), desc(ticket.id)],
+            limit : query.pageSize,
+            offset : (query.page -1) * query.pageSize
+        }),
+        db.select({ total : count() }).from(ticket).where(where)
+    ])
+
+    const total = totals?.total ?? 0
+
+    return {
+        data : items,
+        pagination : {
+            page : query.page,
+            pageSize : query.pageSize,
+            total,
+            totalPages : Math.ceil(total/query.pageSize)
+        }
+    }
 }
 
 

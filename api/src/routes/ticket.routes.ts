@@ -21,8 +21,9 @@ ticketRoutes.use(requireAuth)
 
 // get de tickets //
 ticketRoutes.get('/', validate('query', listTicketQuerySchema), async (c) => {
-    const tickets = await listTickets(c.get('user'), c.req.valid('query'))
-    return c.json({ data : tickets })
+    // cambio para retornar la arquitectura de una vez 
+    const resultTickets = await listTickets(c.get('user'), c.req.valid('query'))
+    return c.json(resultTickets)
 })
 
 // crear //
