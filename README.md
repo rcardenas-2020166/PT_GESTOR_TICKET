@@ -51,7 +51,7 @@ bun install
 cp .env.example .env
 ```
 
-Completa `api/.env`:
+La plantilla ya trae valores que funcionan con la base del paso 1; solo cambia `BETTER_AUTH_SECRET` por uno propio:
 
 | Variable | Valor |
 |---|---|
