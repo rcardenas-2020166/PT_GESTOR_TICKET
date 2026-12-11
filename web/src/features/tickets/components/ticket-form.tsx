@@ -33,9 +33,9 @@ const emptyValues: TicketFormValues = { title: '', description: '', category: ''
 
 // Ayuda corta para elegir la prioridad correcta //
 const priorityHints: Record<TicketPriority, string> = {
-  critical: 'Bloquea a varias personas o la operación',
+  critical: 'Es un bloqueante para mí',
   high: 'Me impide trabajar',
-  medium: 'Me afecta, pero tengo alternativa',
+  medium: 'Me afecta pero puedo seguir trabajando',
   low: 'Molestia menor o solicitud',
 }
 
@@ -122,7 +122,7 @@ export function TicketForm({
         <TextField
           id="title"
           label="Título"
-          placeholder="Ej. La PC de recepción no enciende"
+          placeholder="La compu de recepción no enciende"
           hint="Resume el problema en una frase."
           maxLength={200}
           value={values.title}
@@ -133,8 +133,8 @@ export function TicketForm({
         <TextAreaField
           id="description"
           label="Descripción"
-          placeholder="¿Qué pasa? ¿Desde cuándo? ¿Qué intentaste?"
-          hint="Mientras más detalle, más rápido lo resolvemos."
+          placeholder="Describe el detalle de tu problema"
+          hint="Mientras más detalles más rápido lo resolvemos."
           maxLength={5000}
           rows={6}
           value={values.description}

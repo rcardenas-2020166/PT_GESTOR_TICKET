@@ -28,6 +28,36 @@ export type TicketListItem = {
   assignee: TicketUser | null
 }
 
+// Comentario dentro del detalle //
+export type TicketComment = {
+  id: string
+  content: string
+  createdAt: string
+  author: TicketUser
+}
+
+// Registro del historial de estados //
+export type TicketStatusChange = {
+  id: string
+  fromStatus: TicketStatus | null
+  toStatus: TicketStatus
+  changedAt: string
+  changedByUser: TicketUser
+}
+
+// detalle de un ticket //
+export type TicketDetail = TicketListItem & {
+  comments: TicketComment[]
+  statusHistory: TicketStatusChange[]
+}
+
+// Agente disponible para asignar (GET /api/users/agents) //
+export type Agent = {
+  id: string
+  name: string
+  email: string
+}
+
 // Filtros del listado (todos opcionales) //
 export type TicketFilterValues = {
   status?: TicketStatus

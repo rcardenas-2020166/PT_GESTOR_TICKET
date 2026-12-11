@@ -40,6 +40,15 @@ export const categoryOptions: Record<TicketCategory, { label: string; icon: Luci
   other: { label: 'Otro', icon: Shapes },
 }
 
+// Texto del botón para hacer el tracking del ticket //
+export const statusActionLabels: Record<TicketStatus, string> = 
+{
+  open: 'Reabrir Ticket',
+  in_progress: 'Iniciar Revisión',
+  resolved: 'Marcar como Resuelto',
+  closed: 'Cerrar Ticket',
+}
+
 // Listas ordenadas para selects y filtros //
 export const statusList = Object.keys(statusOptions) as TicketStatus[]
 export const priorityList = Object.keys(priorityOptions) as TicketPriority[]
