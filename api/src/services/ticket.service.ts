@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, count type SQL } from 'drizzle-orm'
+import { and, asc, desc, eq, count, type SQL } from 'drizzle-orm'
 import { db } from '../db'
 import { ticket, ticketStatusHistory, user, type TicketStatus } from '../db/schema'
 import { assertValidTransition } from '../domain/ticket-status'
