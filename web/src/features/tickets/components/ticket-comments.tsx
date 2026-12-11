@@ -55,7 +55,7 @@ export function TicketComments({
                   <span className="text-sm font-semibold text-strong">{comment.author.name}</span>
                   {comment.author.role === 'agent' && (
                     <span className="rounded bg-active px-1.5 py-px text-[10px] font-semibold uppercase tracking-wide text-active-fg">
-                      Soporte
+                      Agente
                     </span>
                   )}
                   <time dateTime={comment.createdAt} title={formatDateTime(comment.createdAt)} className="text-xs text-label">

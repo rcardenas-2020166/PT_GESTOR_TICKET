@@ -62,3 +62,11 @@ export async function changeTicketStatus(ticketId : string, status : TicketStatu
         body: JSON.stringify({ status }),
     })
 }
+
+// comentarios para el ticket //
+export async function addComment(ticketId : string, content : string) {
+     await apiFetch(`/tickets/${ticketId}/comments`, {
+        method: 'POST',
+        body: JSON.stringify({ content }),
+    })
+}

@@ -5,9 +5,10 @@ import { PageHeader } from '@/components/ui/page-header'
 import { TicketActions } from '@/features/tickets/components/ticket-actions'
 import { TicketDetailSkeleton, TicketInfoPanel, TicketSummary } from '@/features/tickets/components/ticket-detail'
 import { TicketHistory } from '@/features/tickets/components/ticket-history'
-import { assignTicket, changeTicketStatus, fetchAssignableAgents, fetchTicket } from '@/features/tickets/ticket-api'
+import { assignTicket, changeTicketStatus, fetchAssignableAgents, fetchTicket, addComment } from '@/features/tickets/ticket-api'
 import { getNextStatus } from '@/features/tickets/ticket-status'
 import type { TicketStatus } from '@/features/tickets/types'
+import { TicketComments } from '@/features/tickets/components/ticket-comments'
 
 export const Route = createFileRoute('/_app/tickets/$ticketId')({
   // el ticket y si es agente la lista de agentes se piden en paralelo //
@@ -47,12 +48,47 @@ function TicketDetailPage() {
 
   const isAgent = user.role === 'agent'
 
+  // comentarios solo el creador o el agente asignado //
+  const [isCommenting, setIsCommenting] = useState(false)
+  const [commentError, setCommentError] = useState<string | null>(null)
+
+  const isParticipant = user.id === ticket.createdBy || user.id === ticket.assignedTo
+  const isClosed = ticket.status === 'closed'
+  const canComment = isParticipant && !isClosed
+
+  const commentDisabledReason = isClosed
+    ? 'El ticket está cerrado ya no se puede comentar.'
+    : 'Solo quien creó el ticket o el agente asignado pueden comentar.'
+
+  async function handleComment(content: string) {
+      setIsCommenting(true)
+      setCommentError(null)
+      try {
+        await addComment(ticket.id, content)
+        await router.invalidate()
+        return true
+      } catch (error) {
+        setCommentError(error instanceof Error ? error.message : 'No se pudo enviar el comentario.')
+        return false
+      } finally {
+        setIsCommenting(false)
+      }
+    }
+
   return (
     <>
       <PageHeader title="Detalle del ticket" />
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="space-y-5">
           <TicketSummary ticket={ticket} />
+          <TicketComments
+            comments={ticket.comments}
+            canComment={canComment}
+            disabledReason={commentDisabledReason}
+            isSubmitting={isCommenting}
+            errorMessage={commentError}
+            onSubmit={handleComment}
+          />
         </div>
 
         <div className="space-y-5">

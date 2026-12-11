@@ -35,3 +35,11 @@ export function formatRelativeDate(value: string | Date) {
 export function formatDateTime(value: string | Date) {
   return dateFormatter.format(new Date(value))
 }
+
+// Duración legible a partir de horas: 0.5 → "30 min", 5.2 → "5.2 h", 52 → "2.2 días" //
+export function formatDuration(hours: number) {
+  if (hours < 1) return `${Math.round(hours * 60)} min`
+  if (hours < 24) return `${hours.toFixed(1).replace(/\.0$/, '')} h`
+  const days = hours / 24
+  return `${days.toFixed(1).replace(/\.0$/, '')} ${days === 1 ? 'día' : 'días'}`
+}
