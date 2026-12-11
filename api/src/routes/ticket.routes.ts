@@ -12,6 +12,8 @@ import {
 } from '../services/ticket.service'
 import type { AppEnv } from '../types'
 import { assignTicketSchema, changeTicketStatusSchema, createTicketSchema, listTicketQuerySchema, ticketIdParamSchema, updateTicketSchema } from '../validators/ticket.validator';
+import { addComment } from '../services/comment.service';
+import { createCommentSchema } from '../validators/comment.validator';
 
 export const ticketRoutes = new Hono<AppEnv>()
 // requiere tener una session activa
@@ -68,5 +70,16 @@ ticketRoutes.patch(
         const { status } = c.req.valid('json')
         const updated = await changeTicketStatus(c.get('user'), c.req.valid('param').id, status)
         return c.json({ data : updated })
+    }
+)
+
+// comentar ticket
+ticketRoutes.post(
+    '/:id/comments',
+    validate('param', ticketIdParamSchema),
+    validate('json', createCommentSchema),
+    async (c) => {
+        const created = await addComment(c.get('user'), c.req.valid('param').id, c.req.valid('json'))
+        return c.json({ data : created }, 201)
     }
 )

@@ -23,7 +23,7 @@ const escapeLike = (value : string) => value.replaceAll(/[\\%_]/g, String.raw`\$
 
 // reglas de este metodo
 // el empleado solo ve los que el creo apertura
-async function findAccessibleTicket(actor : AuthUser, ticketId : string)
+export async function findAccessibleTicket(actor : AuthUser, ticketId : string)
 {
     const found = await db.query.ticket.findFirst(
         {
