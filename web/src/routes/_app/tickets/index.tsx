@@ -9,6 +9,7 @@ import { TicketFilters } from '@/features/tickets/components/ticket-filters'
 import { TicketTable, TicketTableSkeleton } from '@/features/tickets/components/ticket-table'
 import { fetchTickets } from '@/features/tickets/ticket-api'
 import { buttonStyles } from '@/components/ui/button'
+import { navigation } from '@/config/navigation'
 
 
 // definir schema de tickets para api query params
@@ -19,7 +20,6 @@ const ticketSearchSchema = z.object({
 })
 
 export const Route = createFileRoute('/_app/tickets/')({
-  staticData : { title : 'Tickets Registrados' },
   validateSearch : ticketSearchSchema,
   // ejecutar el loader por cada filtro //
   loaderDeps: ({ search }) => search,
@@ -38,7 +38,7 @@ function TicketLayout({ children }: Readonly<{ children : ReactNode }>)
    return (
     <>
       <PageHeader
-        title={isAgent ? 'Tickets Registrados' : 'Mis Tickets'}
+        title={isAgent ? navigation.tickets.label : 'Mis Tickets'}
         description={isAgent ? 'Solicitudes de soporte de todo el equipo.' : 'Solicitudes de soporte que has creado.'}
         actions = {
           <Link to="/tickets/new" className={buttonStyles('primary')}>

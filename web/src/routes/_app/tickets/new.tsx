@@ -5,10 +5,10 @@ import { TicketForm, type TicketFormErrors, type TicketFormValues } from '@/feat
 import { createTicket } from '@/features/tickets/ticket-api'
 import { ticketFormSchema, toFieldErrors } from '@/features/tickets/ticket-schema'
 import { ApiError } from '@/lib/api'
+import { navigation } from '@/config/navigation'
 
 export const Route = createFileRoute('/_app/tickets/new')({
-  staticData: { title: 'Nuevo ticket' },
-  component: NewTicketPage,
+  component: NewTicketPage
 })
 
 function NewTicketPage() {
@@ -50,7 +50,7 @@ function NewTicketPage() {
 
   return (
     <>
-      <PageHeader title="Nuevo Ticket" description="Describe tu problema y el equipo de soporte lo atenderá." />
+      <PageHeader title={navigation.newTicket.label} description="Describe tu problema y el equipo de soporte lo atenderá." />
       {/* el formulario va centrado y con ancho limitado para que sea cómodo de leer */}
       <div className="mx-auto max-w-3xl">
         <TicketForm

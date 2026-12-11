@@ -10,12 +10,6 @@ declare module '@tanstack/react-router' {
   interface Register {
     router: typeof router
   }
-
-  // datos estáticos en las rutas //
-  interface StaticDataRouteOption
-  {
-    title ? : string
-  }
 }
 
 createRoot(document.getElementById('root')!).render(

@@ -1,18 +1,8 @@
-import { Link } from '@tanstack/react-router'
-import { ChevronLeft, LayoutDashboard, LogOut, Ticket, X, type LucideIcon } from 'lucide-react'
+import { Link, useLocation } from '@tanstack/react-router'
+import { ChevronLeft, LogOut, X } from 'lucide-react'
 import { Logo } from '@/components/brand/logo'
+import { getActiveNavPath, navItems } from '@/config/navigation'
 import { getInitials } from '@/lib/format'
-
-type NavItem = {
-  to: '/dashboard' | '/tickets'
-  label: string
-  icon: LucideIcon
-}
-
-const navItems: NavItem[] = [
-  { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-  { to: '/tickets', label: 'Tickets', icon: Ticket },
-]
 
 type SidebarProps = {
   isOpen: boolean
@@ -29,6 +19,9 @@ const iconButtonClass =
 export function Sidebar({ isOpen, isCollapsed, onClose, onLogout, onToggleCollapsed, user }: Readonly<SidebarProps>) {
   // El modo comprimido solo aplica en escritorio (lg:); en móvil el drawer siempre va completo //
   const whenCollapsed = (classes: string) => (isCollapsed ? classes : '')
+
+  const pathname = useLocation({ select: (location) => location.pathname })
+  const activePath = getActiveNavPath(pathname)
 
   return (
     <>
@@ -70,9 +63,11 @@ export function Sidebar({ isOpen, isCollapsed, onClose, onLogout, onToggleCollap
                   to={to}
                   onClick={onClose}
                   title={isCollapsed ? label : undefined}
-                  className={`group flex h-11 items-center gap-3 px-5 text-sm font-medium text-body transition-colors hover:bg-hover hover:text-strong data-[status=active]:bg-active data-[status=active]:font-semibold data-[status=active]:text-active-fg ${whenCollapsed('lg:justify-center lg:px-0')}`}
+                  data-active={activePath === to}
+                  aria-current={activePath === to ? 'page' : undefined}
+                  className={`group flex h-11 items-center gap-3 px-5 text-sm font-medium text-body transition-colors hover:bg-hover hover:text-strong data-[active=true]:bg-active data-[active=true]:font-semibold data-[active=true]:text-active-fg ${whenCollapsed('lg:justify-center lg:px-0')}`}
                 >
-                  <Icon className="size-5 shrink-0 text-icon group-hover:text-strong group-data-[status=active]:text-accent" />
+                  <Icon className="size-5 shrink-0 text-icon group-hover:text-strong group-data-[active=true]:text-accent" />
                   <span className={`whitespace-nowrap ${whenCollapsed('lg:hidden')}`}>{label}</span>
                 </Link>
               </li>
