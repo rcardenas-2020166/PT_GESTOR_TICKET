@@ -1,14 +1,14 @@
-import { createFileRoute, useRouter, type ErrorComponentProps } from '@tanstack/react-router'
-import { Ticket } from 'lucide-react'
+import { createFileRoute, useRouter, Link, type ErrorComponentProps } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 import { z } from 'zod'
-import { Button } from '@/components/ui/button'
+import { Plus, Ticket } from 'lucide-react'
 import { EmptyState } from '@/components/ui/empty-state'
 import { ErrorState } from '@/components/ui/error-state'
 import { PageHeader } from '@/components/ui/page-header'
 import { TicketFilters } from '@/features/tickets/components/ticket-filters'
 import { TicketTable, TicketTableSkeleton } from '@/features/tickets/components/ticket-table'
 import { fetchTickets } from '@/features/tickets/ticket-api'
+import { buttonStyles } from '@/components/ui/button'
 
 
 // definir schema de tickets para api query params
@@ -40,6 +40,12 @@ function TicketLayout({ children }: Readonly<{ children : ReactNode }>)
       <PageHeader
         title={isAgent ? 'Tickets Registrados' : 'Mis Tickets'}
         description={isAgent ? 'Solicitudes de soporte de todo el equipo.' : 'Solicitudes de soporte que has creado.'}
+        actions = {
+          <Link to="/tickets/new" className={buttonStyles('primary')}>
+            <Plus className='size-4'/>
+            Nuevo Ticket 
+          </Link>
+        }
       />
       <div className="overflow-hidden rounded-xl border border-line bg-surface">{children}</div>
     </>
@@ -71,7 +77,10 @@ function TicketsPage() {
       )}
 
       {tickets.length === 0 && !hasFilters && (
-        <EmptyState icon={Ticket} title="Aún no hay tickets" description="Cuando se reporte un problema aparecerá aquí." />
+        <EmptyState 
+          icon={Ticket} 
+          title="Aún no hay tickets" description="Cuando se reporte un problema aparecerá aquí." 
+        />
       )}
     </TicketLayout>
   )

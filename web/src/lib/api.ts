@@ -1,22 +1,27 @@
 // generica consumo api
 
+// error de un campo que devuelve el api en VALIDATION_ERROR //
+export type ApiErrorDetail = { field : string, message : string }
+
 export class ApiError extends Error
 {
     readonly status : number
     readonly code : string
+    readonly details? : ApiErrorDetail[]
     
-    constructor(status : number, code : string, message : string)
+    constructor(status : number, code : string, message : string, details? : ApiErrorDetail[])
     {
         super(message)
         this.name = 'ApiError'
         this.status = status
         this.code = code
+        this.details = details
     }
 }
 
 type ApiErrorBody = 
 {
-    error ? : { code?: string, message?: string }
+    error ? : { code?: string, message?: string, details? : ApiErrorDetail[] }
 }
 
 export async function apiFetch<T>(path : string, init : RequestInit = {}) : Promise<T> 
@@ -32,7 +37,7 @@ export async function apiFetch<T>(path : string, init : RequestInit = {}) : Prom
         })
     }
     catch {
-        throw new ApiError(0, 'NETWORK_ERROR', 'No se pudo conectar con el servidor. Revisa que el api esté corriendo.')
+        throw new ApiError(0, 'NETWORK_ERROR', 'No se pudo conectar con el servidor.')
     }
 
     // leer cuerpo
@@ -46,6 +51,7 @@ export async function apiFetch<T>(path : string, init : RequestInit = {}) : Prom
             response.status,
             error?.code ?? 'UNKNOWN_ERROR',
             error?.message ?? 'Ocurrió un error inesperado. Inténtalo de nuevo.',
+            error?.details
         )
     }
 
