@@ -1,5 +1,6 @@
 # Toda la aplicación: base de datos + API + frontend
 # Las variables se toman del .env de la raíz
+name: gestor-tickets-pt
 
 services:
   db:
