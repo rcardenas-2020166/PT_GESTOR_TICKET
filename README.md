@@ -63,7 +63,7 @@ La plantilla ya trae valores que funcionan con la base del paso 1; solo cambia `
 
 ```bash
 bun run db:migrate    # crea las tablas
-bun run db:seed       # crea los usuarios demo
+bun run db:seed       # crea usuarios demo y tickets de ejemplo
 bun run dev
 ```
 
@@ -80,7 +80,11 @@ bun run dev
 | Rol | Correo |
 |---|---|
 | Agente | `agente@example.com` |
+| Agente | `agente2@example.com` |
 | Empleado | `empleado@example.com` |
+| Empleado | `empleado2@example.com` |
+
+El seed también crea 10 tickets de ejemplo en todos los estados, con comentarios e historial, para que el listado y el dashboard tengan datos desde el inicio. Se puede correr varias veces sin duplicar nada.
 
 Quien se registra en `/register` siempre queda como empleado.
 
