@@ -31,7 +31,6 @@ jobs:
 
     steps:
       - uses: actions/checkout@v6
-
       - uses: oven-sh/setup-bun@v2
 
       - name: Instalar dependencias
@@ -57,7 +56,6 @@ jobs:
 
     steps:
       - uses: actions/checkout@v6
-
       - uses: oven-sh/setup-bun@v2
 
       - name: Instalar dependencias
