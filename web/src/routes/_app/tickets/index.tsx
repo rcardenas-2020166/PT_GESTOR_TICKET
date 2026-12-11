@@ -65,7 +65,21 @@ function TicketsPage() {
     <TicketLayout>
       <TicketFilters values={filters} onChange={(values) => navigate({ search: values })} />
 
-      {tickets.length > 0 && <TicketTable tickets={tickets} showRequester={user.role === 'agent'} />}
+      {tickets.length > 0 && (
+        <TicketTable
+          tickets={tickets}
+          showRequester={user.role === 'agent'}
+          renderTitle={(ticket) => (
+            <Link
+              to="/tickets/$ticketId"
+              params={{ ticketId: ticket.id }}
+              className="font-medium text-strong hover:text-accent hover:underline"
+            >
+              {ticket.title}
+            </Link>
+          )}
+        />
+      )}
 
       {tickets.length === 0 && hasFilters && (
         <EmptyState

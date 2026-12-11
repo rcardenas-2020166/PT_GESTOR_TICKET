@@ -34,9 +34,9 @@ function NewTicketPage() {
 
     // enviar al api //
     try {
-      await createTicket(result.data)
-      // volver al listado (su loader se ejecuta de nuevo y trae el ticket nuevo) //
-      await navigate({ to: '/tickets' })
+      const created = await createTicket(result.data)
+      // ir al detalle del ticket recién creado //
+      await navigate({ to: '/tickets/$ticketId', params: { ticketId: created.id } })
     } catch (error) {
       // si el api rechaza algún campo se marca en su input //
       if (error instanceof ApiError && error.details) {

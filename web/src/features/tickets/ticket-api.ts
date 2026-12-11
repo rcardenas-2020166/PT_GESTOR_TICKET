@@ -1,5 +1,5 @@
 import { apiFetch } from '@/lib/api'
-import type { TicketFilterValues, TicketListItem } from './types'
+import type { Agent, TicketDetail, TicketFilterValues, TicketListItem, TicketStatus } from './types'
 import type { TicketInput } from './ticket-schema'
 
 // api obtener tickets
@@ -23,4 +23,36 @@ export async function createTicket(input : TicketInput)
         body: JSON.stringify(input),
     })
     return data
+}
+
+// gets complementarios //
+export async function fetchTicket( ticketId : string )
+{
+    const { data } = await apiFetch<{ data : TicketDetail }>(`/tickets/${ticketId}`)
+    return data
+}
+
+// listado de agentes //
+export async function fetchAgents() {
+    const { data } = await apiFetch<{ data : Agent[] }>('/users/agents')
+    return data
+}
+
+// patch de asignaciones
+export async function assignTicket(ticketId:string, agentId? : string)
+{
+    await apiFetch(`/tickets/${ticketId}/assign`,
+        {
+            method : 'PATCH',
+            body : JSON.stringify(agentId ? { assigneeId : agentId } : {})
+        })
+}
+
+// para tracking
+export async function changeTicketStatus(ticketId : string, status : TicketStatus)
+{
+    await apiFetch(`/tickets/${ticketId}/status`, {
+        method: 'PATCH',
+        body: JSON.stringify({ status }),
+    })
 }
