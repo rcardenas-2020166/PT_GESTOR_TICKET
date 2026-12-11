@@ -2,7 +2,6 @@ import { createFileRoute, useNavigate, Link } from '@tanstack/react-router'
 import { Mail } from 'lucide-react'
 import { useState, type SubmitEvent } from 'react'
 import { authClient } from '@/lib/auth-client'
-import { redirectIfAuthenticated } from '@/features/auth/session'
 import { AuthCard } from '@/features/auth/components/auth-card'
 import { FormAlert } from '@/components/ui/form-alert'
 import { AuthField } from '@/features/auth/components/auth-field'
@@ -10,6 +9,7 @@ import { PasswordField } from '@/features/auth/components/password-field'
 import { SubmitButton } from '@/components/ui/submit-button'
 import { getAuthErrorMessage } from '@/features/auth/auth-errors'
 import { getFirstIssueMessage, loginSchema } from '@/features/auth/auth-schemas'
+import { getHomePath, redirectIfAuthenticated } from '@/features/auth/guard'
 
 export const Route = createFileRoute('/login')({
   // con sesión no mostar el login
@@ -38,14 +38,14 @@ function LoginPage() {
     setIsSubmitting(true)
 
     try {
-      const { error } = await authClient.signIn.email(result.data)
+      const { data, error } = await authClient.signIn.email(result.data)
 
       if (error) {
         setErrorMessage(getAuthErrorMessage(error))
         return
       }
 
-      await navigate({ to: '/dashboard' })
+      await navigate({ to : getHomePath(data.user.role)})
     } catch {
       setErrorMessage('No se pudo conectar con el servidor. Revisa que el api esté corriendo.')
     } finally {

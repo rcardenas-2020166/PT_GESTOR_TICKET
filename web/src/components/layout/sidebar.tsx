@@ -1,7 +1,7 @@
 import { Link, useLocation } from '@tanstack/react-router'
 import { ChevronLeft, LogOut, X } from 'lucide-react'
 import { Logo } from '@/components/brand/logo'
-import { getActiveNavPath, navItems, getNavItemsForRole } from '@/config/navigation'
+import { getActiveNavPath, getNavItemsForRole } from '@/config/navigation'
 import { getInitials } from '@/lib/format'
 import type { UserRole } from '@/features/auth/session'
 

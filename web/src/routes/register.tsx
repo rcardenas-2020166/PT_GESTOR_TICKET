@@ -7,9 +7,9 @@ import { FormAlert } from '@/components/ui/form-alert'
 import { PasswordField } from '@/features/auth/components/password-field'
 import { SubmitButton } from '@/components/ui/submit-button'
 import { authClient } from '@/lib/auth-client'
-import { redirectIfAuthenticated } from '@/features/auth/session'
 import { getAuthErrorMessage } from '@/features/auth/auth-errors'
 import { getFirstIssueMessage, MIN_PASSWORD_LENGTH, registerSchema } from '@/features/auth/auth-schemas'
+import { getHomePath, redirectIfAuthenticated } from '@/features/auth/guard'
 
 export const Route = createFileRoute('/register')({
   beforeLoad: redirectIfAuthenticated,
@@ -27,7 +27,7 @@ function RegisterPage() {
 
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
-
+    
     // valida en el navegador con las mismas reglas del servidor //
     const result = registerSchema.safeParse({ name, email, password, confirmPassword })
     if (!result.success) {
@@ -41,7 +41,7 @@ function RegisterPage() {
     try {
       // toda cuenta nueva es de empleado, el rol lo decide el servidor //
       const { name: validName, email: validEmail, password: validPassword } = result.data
-      const { error } = await authClient.signUp.email({ name: validName, email: validEmail, password: validPassword })
+      const { data, error } = await authClient.signUp.email({ name: validName, email: validEmail, password: validPassword })
 
       if (error) {
         setErrorMessage(getAuthErrorMessage(error))
@@ -49,7 +49,7 @@ function RegisterPage() {
       }
 
       // Better Auth inicia sesión al registrarse //
-      await navigate({ to: '/dashboard' })
+      await navigate({ to: getHomePath(data.user.role) })
     } catch {
       setErrorMessage('No se pudo conectar con el servidor. Revisa que el api esté corriendo.')
     } finally {
