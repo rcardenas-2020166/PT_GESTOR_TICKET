@@ -1,6 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { ChevronLeft, LayoutDashboard, LogOut, Ticket, X, type LucideIcon } from 'lucide-react'
 import { Logo } from '@/components/brand/logo'
+import { getInitials } from '@/lib/format'
 
 type NavItem = {
   to: '/dashboard' | '/tickets'
@@ -24,14 +25,6 @@ type SidebarProps = {
 
 const iconButtonClass =
   'flex size-8 shrink-0 items-center justify-center rounded-lg text-icon hover:bg-hover hover:text-strong'
-
-function getInitials(name: string) {
-  return name
-    .split(' ')
-    .slice(0, 2)
-    .map((word) => word[0]?.toUpperCase())
-    .join('')
-}
 
 export function Sidebar({ isOpen, isCollapsed, onClose, onLogout, onToggleCollapsed, user }: Readonly<SidebarProps>) {
   // El modo comprimido solo aplica en escritorio (lg:); en móvil el drawer siempre va completo //
@@ -98,7 +91,7 @@ export function Sidebar({ isOpen, isCollapsed, onClose, onLogout, onToggleCollap
             </span>
             <div className={`flex min-w-0 flex-1 flex-col leading-tight ${whenCollapsed('lg:hidden')}`}>
               <span className="truncate text-[13px] font-semibold text-strong">{user.name}</span>
-              <span className="truncate text-xs text-icon">{user.roleLabel}</span>
+              <span className="truncate text-xs text-icon">{user.roleLabel.toUpperCase()}</span>
             </div>
             <button
               type="button"
