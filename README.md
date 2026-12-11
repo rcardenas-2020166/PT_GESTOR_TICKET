@@ -31,10 +31,17 @@ Requisitos: [Bun](https://bun.sh) 1.x y [Docker](https://www.docker.com/) (o un 
 **1. Base de datos**
 
 ```bash
+cp .env.example .env
 docker compose up -d
 ```
 
-Levanta PostgreSQL en `localhost:5432` (usuario `postgres`, contraseña `postgres`, base `system_ticket_db`).
+Levanta PostgreSQL en `localhost:5432` con las credenciales del `.env` de la raíz (por defecto: usuario `postgres`, contraseña `postgres`, base `system_ticket_db`). Si falta alguna variable, Docker se detiene con un mensaje indicando cuál.
+
+Si prefieres otras credenciales, cámbialas en el `.env` **antes** del primer `docker compose up` (PostgreSQL solo las lee al crear la base). El API se conecta con esos mismos datos, así que el `DATABASE_URL` del paso 2 debe coincidir:
+
+```
+postgres://POSTGRES_USER:POSTGRES_PASSWORD@localhost:5432/POSTGRES_DB
+```
 
 **2. API** (`http://localhost:3000`)
 
