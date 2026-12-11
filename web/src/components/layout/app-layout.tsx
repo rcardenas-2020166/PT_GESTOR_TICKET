@@ -40,7 +40,7 @@ export function AppLayout() {
         onClose={() => setIsSidebarOpen(false)}
         onToggleCollapsed={toggleSidebarCollapsed}
         onLogout={handleLogout}
-        user={{ name: user.name, roleLabel: roleLabels[user.role] }}
+        user={{ name: user.name, roleLabel: roleLabels[user.role], role : user.role }}
       />
 
       <div

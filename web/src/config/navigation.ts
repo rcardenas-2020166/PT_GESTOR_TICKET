@@ -1,16 +1,18 @@
 import { LayoutDashboard, PlusCircle, Ticket, type LucideIcon } from 'lucide-react'
+import type { UserRole } from '@/features/auth/session'
 
 export type NavItem = 
 {
     to : '/dashboard' | '/tickets' | '/tickets/new',
     label : string
     icon : LucideIcon
+    roles? : UserRole[]
 }
 
 export const navigation = {
     dashboard : 
     {
-        to : '/dashboard', label : 'Dashboard', icon : LayoutDashboard
+        to : '/dashboard', label : 'Dashboard', icon : LayoutDashboard, roles : ['agent']
     },
     tickets : 
     {
@@ -28,6 +30,12 @@ export const navItems: NavItem[] =
     navigation.tickets, 
     navigation.newTicket
 ]
+
+// visibilidad por rol
+export function getNavItemsForRole(role : UserRole)
+{
+    return navItems.filter((item) => !item.roles || item.roles.includes(role))
+}
 
 // tickets orden específico //
 export function getActiveNavPath(pathname: string) {

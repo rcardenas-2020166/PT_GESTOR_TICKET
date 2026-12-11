@@ -1,8 +1,9 @@
 import { Link, useLocation } from '@tanstack/react-router'
 import { ChevronLeft, LogOut, X } from 'lucide-react'
 import { Logo } from '@/components/brand/logo'
-import { getActiveNavPath, navItems } from '@/config/navigation'
+import { getActiveNavPath, navItems, getNavItemsForRole } from '@/config/navigation'
 import { getInitials } from '@/lib/format'
+import type { UserRole } from '@/features/auth/session'
 
 type SidebarProps = {
   isOpen: boolean
@@ -10,7 +11,7 @@ type SidebarProps = {
   onClose: () => void
   onToggleCollapsed: () => void
   onLogout: () => void
-  user: { name: string; roleLabel: string }
+  user: { name: string; roleLabel: string, role : UserRole }
 }
 
 const iconButtonClass =
@@ -22,6 +23,9 @@ export function Sidebar({ isOpen, isCollapsed, onClose, onLogout, onToggleCollap
 
   const pathname = useLocation({ select: (location) => location.pathname })
   const activePath = getActiveNavPath(pathname)
+  // luego de login register no redirigir al empleado solo agente
+  const homePath = user.role === 'agent' ? '/dashboard' : '/tickets'
+
 
   return (
     <>
@@ -38,7 +42,7 @@ export function Sidebar({ isOpen, isCollapsed, onClose, onLogout, onToggleCollap
       >
         {/* Marca: logo completo expandido, solo el símbolo comprimido */}
         <div className={`flex h-16 shrink-0 items-center justify-between gap-2 border-b border-line pl-4 pr-3 ${whenCollapsed('lg:justify-center lg:px-0')}`}>
-          <Link to="/dashboard" onClick={onClose} aria-label="Ir al dashboard" className="flex min-w-0 items-center">
+          <Link to={homePath} onClick={onClose} aria-label="Ir al dashboard" className="flex min-w-0 items-center">
             <span className={whenCollapsed('lg:hidden')}>
               <Logo variant="horizontal" className="h-10 w-auto max-w-none" />
             </span>
@@ -57,7 +61,7 @@ export function Sidebar({ isOpen, isCollapsed, onClose, onLogout, onToggleCollap
         <div className="min-h-0 flex-1 overflow-y-auto pb-4 pt-3">
           <h2 className={`px-5 pb-1.5 text-xs font-medium text-label ${whenCollapsed('lg:hidden')}`}>General</h2>
           <ul>
-            {navItems.map(({ to, label, icon: Icon }) => (
+            {getNavItemsForRole(user.role).map(({ to, label, icon: Icon }) => (
               <li key={to}>
                 <Link
                   to={to}
