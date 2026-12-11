@@ -27,6 +27,33 @@ Los empleados reportan problemas, los agentes de soporte los toman, les dan segu
 
 ## Instalación y ejecución
 
+Hay dos formas de levantar el proyecto: **todo con Docker** (lo más rápido para probarlo) o **en modo desarrollo**, con la base en Docker y el API y el frontend con Bun.
+
+### Opción A: todo con Docker
+
+Requisito: [Docker](https://www.docker.com/).
+
+```bash
+cp .env.example .env
+```
+
+En el `.env` de la raíz, cambia `BETTER_AUTH_SECRET` por una cadena aleatoria de 32+ caracteres. El resto de los valores ya funcionan.
+
+```bash
+docker compose -f docker-compose.full.yml up -d --build
+docker compose -f docker-compose.full.yml exec api bun run db:seed   # usuarios demo y tickets de ejemplo
+```
+
+La aplicación queda en **http://localhost:8080**. Levanta tres contenedores:
+
+- **db**: PostgreSQL 16 con las credenciales del `.env`.
+- **api**: al arrancar aplica las migraciones y levanta el servidor. Espera a que la base acepte conexiones gracias al *healthcheck* de `db`.
+- **web**: el frontend compilado, servido con Nginx, que además redirige `/api` al contenedor del API. Así el navegador ve un solo origen y la cookie de sesión funciona igual que en desarrollo.
+
+Para apagarlo: `docker compose -f docker-compose.full.yml down`.
+
+### Opción B: desarrollo local
+
 Requisitos: [Bun](https://bun.sh) 1.x y [Docker](https://www.docker.com/) (o un PostgreSQL 16 local).
 
 **1. Base de datos**
@@ -108,7 +135,7 @@ web/src/
 └── lib/            cliente HTTP, cliente de auth, formato de fechas
 ```
 
-Las migraciones están en `api/drizzle/`.
+Las migraciones están en `api/drizzle/`. Los archivos de Docker son `docker-compose.full.yml` (toda la aplicación), `docker-compose.yml` (solo la base, para desarrollo), `api/Dockerfile`, `web/Dockerfile` y `web/nginx.conf`.
 
 ## Decisiones técnicas
 
@@ -179,7 +206,7 @@ ruta (routes/) → loader → función del feature (features/*/…-api.ts) → a
 
 ### Autenticación
 
-Better Auth con sesión en cookie `HttpOnly`: JavaScript no puede leer el token y el API lo valida en cada petición contra la tabla `session`. En desarrollo, Vite redirige `/api` al puerto 3000, así frontend y API comparten origen y la cookie viaja sin configurar CORS con credenciales (en producción lo haría un reverse proxy).
+Better Auth con sesión en cookie `HttpOnly`: JavaScript no puede leer el token y el API lo valida en cada petición contra la tabla `session`. En desarrollo, Vite redirige `/api` al puerto 3000, así frontend y API comparten origen y la cookie viaja sin configurar CORS con credenciales. En Docker ese papel lo cumple Nginx, como lo haría un reverse proxy en producción.
 
 ### Dashboard
 
@@ -190,4 +217,6 @@ Las métricas se calculan con agregaciones de SQL (`GROUP BY`, `avg`) en `dashbo
 - **Historial de cambios de estado:** cada cambio guarda quién lo hizo, cuándo y de qué estado a cuál; se muestra como línea de tiempo en el detalle del ticket.
 - **Seed script:** `bun run db:seed` crea usuarios demo de ambos roles y tickets de ejemplo en todos los estados, con comentarios e historial. Es idempotente: se puede correr varias veces sin duplicar datos.
 - **Paginación** del listado de tickets en el API y en el frontend. El API devuelve `{ data, pagination }` con el total de resultados, contado con los mismos filtros del listado, y ordena por fecha y `id` para que ningún ticket se repita ni se pierda entre páginas. En el frontend, la página vive en la URL junto con los filtros y vuelve a la primera al cambiar un filtro.
-- **Docker Compose** para levantar PostgreSQL con las credenciales tomadas del `.env`.
+- **Búsqueda por texto** en título o descripción, sin distinguir mayúsculas y combinable con los filtros y la paginación. El campo espera a que el usuario deje de escribir antes de buscar, y los caracteres `%` y `_` se buscan como texto, no como comodines.
+- **Notificaciones (toasts)** al crear, asignar, cambiar de estado o comentar un ticket.
+- **Docker Compose** de toda la aplicación (base de datos, API y frontend con Nginx) con un solo comando, y otro solo con la base para desarrollar. Las credenciales se toman del `.env`.
