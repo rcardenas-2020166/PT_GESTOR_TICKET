@@ -4,13 +4,14 @@ import { requireRole } from '../middleware/require-role';
 import { validate } from '../middleware/validate';
 import {
     assignTicket,
+    changeTicketStatus,
     createTicket,
     getTicketDetail,
     listTickets,
     updateTicket
 } from '../services/ticket.service'
 import type { AppEnv } from '../types'
-import { assignTicketSchema, createTicketSchema, listTicketQuerySchema, ticketIdParamSchema, updateTicketSchema } from '../validators/ticket.validator';
+import { assignTicketSchema, changeTicketStatusSchema, createTicketSchema, listTicketQuerySchema, ticketIdParamSchema, updateTicketSchema } from '../validators/ticket.validator';
 
 export const ticketRoutes = new Hono<AppEnv>()
 // requiere tener una session activa
@@ -53,6 +54,19 @@ ticketRoutes.patch(
     validate('json', assignTicketSchema),
     async (c) => {
         const updated = await assignTicket(c.get('user'), c.req.valid('param').id, c.req.valid('json'))
+        return c.json({ data : updated })
+    }
+)
+
+// tracking de estados //
+ticketRoutes.patch(
+    '/:id/status',
+    requireRole('agent'),
+    validate('param', ticketIdParamSchema),
+    validate('json', changeTicketStatusSchema),
+    async (c) => {
+        const { status } = c.req.valid('json')
+        const updated = await changeTicketStatus(c.get('user'), c.req.valid('param').id, status)
         return c.json({ data : updated })
     }
 )

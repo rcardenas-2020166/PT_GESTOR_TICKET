@@ -1,6 +1,7 @@
-import { and, asc, count, desc, eq, ilike, or, type SQL } from 'drizzle-orm'
+import { and, asc, desc, eq, type SQL } from 'drizzle-orm'
 import { db } from '../db'
-import { ticket, ticketStatusHistory, user } from '../db/schema'
+import { ticket, ticketStatusHistory, user, type TicketStatus } from '../db/schema'
+import { assertValidTransition } from '../domain/ticket-status'
 import { AppError, conflict, forbidden, notFound } from '../lib/error'
 import type { AuthUser } from '../types'
 import type { AssignTicketInput, CreateTicketInput, ListTicketQuery, UpdateTicketInput } from '../validators/ticket.validator'
@@ -154,4 +155,56 @@ export async function assignTicket(actor : AuthUser, ticketId : string, input : 
         .returning()
 
     return updated!
+}
+
+
+// Tracking de estado solo el usuario asignado al ticket puede ir moviendo los estados //
+export async function changeTicketStatus(actor : AuthUser, ticketId : string, nextStatus : TicketStatus)
+{
+    const current = await findAccessibleTicket(actor, ticketId)
+
+    if(!current.assignedTo)
+    {
+        throw conflict('Asigna el ticket para poder ir cambiando su estado')
+    }
+    if(current.assignedTo !== actor.id)
+    {
+        throw forbidden('Solo el agente asignado puede dar el siguimiento al ticket')
+    }
+
+    assertValidTransition(current.status, nextStatus)
+
+    // De nuevo se hace una transacción para el update y para el logger //
+    return db.transaction(async (tx) => 
+    {
+        // where con estado actual funciona como idempotencia de pisar estados
+        const [updated] = await tx
+            .update(ticket)
+            .set({
+                status : nextStatus,
+                ...(nextStatus === 'resolved' && { resolvedAt : new Date() })
+            })
+            .where(
+                and(
+                    eq(ticket.id, ticketId),
+                    eq(ticket.status, current.status)
+            ))
+            .returning()
+
+        if(!updated)
+        {
+            throw conflict('El ticket cambió repentinamente y falló')
+        }
+
+        // registro de historial
+        await tx.insert(ticketStatusHistory).values({
+            ticketId,
+            changedBy : actor.id,
+            fromStatus : current.status,
+            toStatus : nextStatus
+        })
+
+        return updated
+    })
+
 }
