@@ -1,4 +1,4 @@
-import { createFileRoute, useRouter, Link, type ErrorComponentProps } from '@tanstack/react-router'
+import { createFileRoute, useRouter, useRouterState, Link, type ErrorComponentProps } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 import { z } from 'zod'
 import { Plus, Ticket } from 'lucide-react'
@@ -18,6 +18,7 @@ const ticketSearchSchema = z.object({
   status: z.enum(['open', 'in_progress', 'resolved', 'closed']).optional().catch(undefined),
   priority: z.enum(['critical', 'high', 'medium', 'low']).optional().catch(undefined),
   category: z.enum(['hardware', 'software', 'network', 'access', 'other']).optional().catch(undefined),
+  search: z.string().trim().max(100).optional().catch(undefined),
   page : z.coerce.number().int().min(1).optional().catch(undefined)
 })
 
@@ -61,50 +62,64 @@ function TicketsPage() {
   const navigate = Route.useNavigate()
   const { user } = Route.useRouteContext()
 
-  const hasFilters = Boolean(filters.status || filters.priority || filters.category)
+  // agregar logica skeleton en filters
+  const isLoading = useRouterState({ select: (state) => state.isLoading })
+
+  const hasFilters = Boolean(
+    filters.status || 
+    filters.priority || 
+    filters.category ||
+    filters.search
+  )
 
   return (
     <TicketLayout>
       <TicketFilters values={filters} onChange={(values) => navigate({ search: { ...values, page: undefined } })} />
 
-      {tickets.length > 0 && (
-        <TicketTable
-          tickets={tickets}
-          showRequester={user.role === 'agent'}
-          renderTitle={(ticket) => (
-            <Link
-              to="/tickets/$ticketId"
-              params={{ ticketId: ticket.id }}
-              className="font-medium text-strong hover:text-accent hover:underline"
-            >
-              {ticket.title}
-            </Link>
+      {/* mientras carga se muestra el esqueleto; los filtros quedan arriba sin perder el foco */}
+      {isLoading ? (
+        <TicketTableSkeleton />
+      ) : (
+        <>
+          {tickets.length > 0 && (
+            <TicketTable
+              tickets={tickets}
+              showRequester={user.role === 'agent'}
+              renderTitle={(ticket) => (
+                <Link
+                  to="/tickets/$ticketId"
+                  params={{ ticketId: ticket.id }}
+                  className="font-medium text-strong hover:text-accent hover:underline"
+                >
+                  {ticket.title}
+                </Link>
+              )}
+            />
           )}
-        />
-      )}
-      <Pagination
-        page={pagination.page}
-        pageSize={pagination.pageSize}
-        total={pagination.total}
-        totalPages={pagination.totalPages}
-        itemLabel="tickets"
-        onPageChange={(page) => navigate({ search: (previous) => ({ ...previous, page }) })}
-      />
+          <Pagination
+            page={pagination.page}
+            pageSize={pagination.pageSize}
+            total={pagination.total}
+            totalPages={pagination.totalPages}
+            itemLabel="tickets"
+            onPageChange={(page) => navigate({ search: (previous) => ({ ...previous, page }) })}
+          />
 
-      {tickets.length === 0 && hasFilters && (
-        <EmptyState
-          icon={Ticket}
-          title="No hay tickets con estos filtros"
-          description="Prueba con otros filtros o límpialos para ver todos."
-         
-        />
-      )}
+          {tickets.length === 0 && hasFilters && (
+            <EmptyState
+              icon={Ticket}
+              title="No hay tickets con estos filtros"
+              description="Prueba con otros filtros o límpialos para ver todos."
+            />
+          )}
 
-      {tickets.length === 0 && !hasFilters && (
-        <EmptyState 
-          icon={Ticket} 
-          title="Aún no hay tickets" description="Cuando se reporte un problema aparecerá aquí." 
-        />
+          {tickets.length === 0 && !hasFilters && (
+            <EmptyState
+              icon={Ticket}
+              title="Aún no hay tickets" description="Cuando se reporte un problema aparecerá aquí."
+            />
+          )}
+        </>
       )}
     </TicketLayout>
   )
