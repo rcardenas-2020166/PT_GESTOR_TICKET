@@ -55,9 +55,9 @@ const nodeEnv = process.env.NODE_ENV ?? 'development'
 export const env = 
 {
     PORT: parsePort(process.env.PORT, 3000),
-    DATABASE_URL: required('DATABASE_URL'),
+    DATABASE_URL: parseDatabaseUrl(required('DATABASE_URL')),
     WEB_ORIGIN: required('WEB_ORIGIN'),
-    BETTER_AUTH_SECRET : required('BETTER_AUTH_SECRET'),
+    BETTER_AUTH_SECRET : parseSecret(required('BETTER_AUTH_SECRET')),
     BETTER_AUTH_URL: required('BETTER_AUTH_URL'),
     IS_PRODUCTION: nodeEnv === 'production'
 } as const

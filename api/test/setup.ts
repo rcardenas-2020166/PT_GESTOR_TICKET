@@ -6,7 +6,7 @@ const testDatabaseUrl =
 process.env.DATABASE_URL = testDatabaseUrl
 process.env.WEB_ORIGIN ??= 'http://localhost:5173'
 process.env.BETTER_AUTH_URL ??= 'http://localhost:3000'
-process.env.BETTER_AUTH_SECRET ??= 'secreto-solo-para-los-tests'
+process.env.BETTER_AUTH_SECRET ??= 'secreto-solo-para-los-tests-de-integracion'
 
 // crea la base de prueba si todavía no existe //
 const url = new URL(testDatabaseUrl)
