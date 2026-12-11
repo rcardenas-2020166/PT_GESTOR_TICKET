@@ -12,3 +12,5 @@ dist/
 # sistema / logs
 .DS_Store
 *.log
+# carpeta temporal del plugin de TanStack Router
+web/.tanstack
