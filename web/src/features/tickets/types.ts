@@ -63,4 +63,5 @@ export type TicketFilterValues = {
   status?: TicketStatus
   priority?: TicketPriority
   category?: TicketCategory
+  search?: string
 }

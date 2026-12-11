@@ -10,6 +10,7 @@ export async function fetchTickets(filters: TicketFilterValues & { page ?: numbe
     if (filters.priority) params.set('priority', filters.priority)
     if (filters.category) params.set('category', filters.category)
     if (filters.page) params.set('page', String(filters.page))
+    if (filters.search) params.set('search', filters.search)
 
     const query = params.toString()
     return apiFetch<Paginated<TicketListItem>>(`/tickets${query ? `?${query}` : ''}`)

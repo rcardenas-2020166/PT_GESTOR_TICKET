@@ -9,6 +9,7 @@ import {
   statusOptions,
 } from '../ticket-labels'
 import type { TicketFilterValues } from '../types'
+import { SearchInput } from '@/components/ui/search-input'
 
 type TicketFiltersProps = {
   values: TicketFilterValues
@@ -53,38 +54,53 @@ function SelectFilter({ id, label, value, options, onChange }: Readonly<SelectFi
 
 // Barra de filtros controlada  //
 export function TicketFilters({ values, onChange }: Readonly<TicketFiltersProps>) {
-  const hasFilters = Boolean(values.status || values.priority || values.category)
+  const hasFilters = 
+    Boolean(
+      values.status || 
+      values.priority || 
+      values.category ||
+      values.search)
 
   return (
-    <div className="flex flex-col gap-3 border-b border-line p-4 sm:flex-row sm:items-end">
-      <SelectFilter
-        id="filter-status"
-        label="Estado"
-        value={values.status}
-        options={statusList.map((value) => ({ value, label: statusOptions[value].label }))}
-        onChange={(status) => onChange({ ...values, status: status as TicketFilterValues['status'] })}
-      />
-      <SelectFilter
-        id="filter-priority"
-        label="Prioridad"
-        value={values.priority}
-        options={priorityList.map((value) => ({ value, label: priorityOptions[value].label }))}
-        onChange={(priority) => onChange({ ...values, priority: priority as TicketFilterValues['priority'] })}
-      />
-      <SelectFilter
-        id="filter-category"
-        label="Categoría"
-        value={values.category}
-        options={categoryList.map((value) => ({ value, label: categoryOptions[value].label }))}
-        onChange={(category) => onChange({ ...values, category: category as TicketFilterValues['category'] })}
+    <div className="space-y-3 border-b border-line p-4">
+      <SearchInput
+        id="filter-search"
+        label="Buscar"
+        placeholder="Buscar por título o descripción"
+        value={values.search}
+        onChange={(search) => onChange({ ...values, search })}
       />
 
-      {hasFilters && (
-        <Button variant="ghost" onClick={() => onChange({})} className="self-start sm:self-auto">
-          <X className="size-4" />
-          Limpiar filtros
-        </Button>
-      )}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+        <SelectFilter
+          id="filter-status"
+          label="Estado"
+          value={values.status}
+          options={statusList.map((value) => ({ value, label: statusOptions[value].label }))}
+          onChange={(status) => onChange({ ...values, status: status as TicketFilterValues['status'] })}
+        />
+        <SelectFilter
+          id="filter-priority"
+          label="Prioridad"
+          value={values.priority}
+          options={priorityList.map((value) => ({ value, label: priorityOptions[value].label }))}
+          onChange={(priority) => onChange({ ...values, priority: priority as TicketFilterValues['priority'] })}
+        />
+        <SelectFilter
+          id="filter-category"
+          label="Categoría"
+          value={values.category}
+          options={categoryList.map((value) => ({ value, label: categoryOptions[value].label }))}
+          onChange={(category) => onChange({ ...values, category: category as TicketFilterValues['category'] })}
+        />
+
+        {hasFilters && (
+          <Button variant="ghost" onClick={() => onChange({})} className="self-start sm:self-auto">
+            <X className="size-4" />
+            Limpiar filtros
+          </Button>
+        )}
+      </div>
     </div>
   )
 }
