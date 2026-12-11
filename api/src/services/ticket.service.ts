@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, count, type SQL } from 'drizzle-orm'
+import { and, asc, desc, eq, count, ilike, or, type SQL } from 'drizzle-orm'
 import { db } from '../db'
 import { ticket, ticketStatusHistory, user, type TicketStatus } from '../db/schema'
 import { assertValidTransition } from '../domain/ticket-status'
@@ -70,6 +70,12 @@ export async function listTickets(actor : AuthUser, query : ListTicketQuery)
     if (query.status) conditions.push(eq(ticket.status, query.status))
     if (query.priority) conditions.push(eq(ticket.priority, query.priority))
     if (query.category) conditions.push(eq(ticket.category, query.category))
+        // busqueda por texto
+    if (query.search)
+    {
+        const term = `%${escapeLike(query.search)}%`
+        conditions.push(or(ilike(ticket.title, term), ilike(ticket.description, term))!)
+    }
 
     // cambios para paginacion
     const where = and(...conditions)

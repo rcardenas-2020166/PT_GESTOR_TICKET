@@ -53,6 +53,7 @@ export const listTicketQuerySchema = z.object({
     status : status.optional(),
     priority : priority.optional(),
     category : category.optional(),
+    search : z.string().trim().max(100, 'La búsqueda no puede superar los 100 caracteres').optional(),
     page : z.coerce.number().int().min(1).default(1),
     pageSize : z.coerce.number().int().min(1).max(50).default(10)
 })
