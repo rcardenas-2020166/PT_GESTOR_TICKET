@@ -1,0 +1,3 @@
+# bun test carga primero test/setup.ts: prepara la base de prueba antes de cualquier test
+[test]
+preload = ["./test/setup.ts"]
