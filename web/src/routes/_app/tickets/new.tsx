@@ -6,6 +6,7 @@ import { createTicket } from '@/features/tickets/ticket-api'
 import { ticketFormSchema, toFieldErrors } from '@/features/tickets/ticket-schema'
 import { ApiError } from '@/lib/api'
 import { navigation } from '@/config/navigation'
+import { toast } from 'sonner'
 
 export const Route = createFileRoute('/_app/tickets/new')({
   component: NewTicketPage
@@ -35,6 +36,8 @@ function NewTicketPage() {
     // enviar al api //
     try {
       const created = await createTicket(result.data)
+      // meto toast
+      toast.success('Ticket Creado', { description: result.data.title })
       // ir al detalle del ticket recién creado //
       await navigate({ to: '/tickets/$ticketId', params: { ticketId: created.id } })
     } catch (error) {

@@ -1,5 +1,6 @@
 import { createFileRoute, useRouter, type ErrorComponentProps } from '@tanstack/react-router'
 import { useState } from 'react'
+import { toast } from 'sonner'
 import { ErrorState } from '@/components/ui/error-state'
 import { PageHeader } from '@/components/ui/page-header'
 import { TicketActions } from '@/features/tickets/components/ticket-actions'
@@ -9,6 +10,13 @@ import { assignTicket, changeTicketStatus, fetchAssignableAgents, fetchTicket, a
 import { getNextStatus } from '@/features/tickets/ticket-status'
 import type { TicketStatus } from '@/features/tickets/types'
 import { TicketComments } from '@/features/tickets/components/ticket-comments'
+
+const statusToastMessages: Record<TicketStatus, string> = {
+  open: 'Ticket reabierto',
+  in_progress: 'Ticket en Progreso',
+  resolved: 'Ticket Resuelto',
+  closed: 'Ticket Cerrado',
+}
 
 export const Route = createFileRoute('/_app/tickets/$ticketId')({
   // el ticket y si es agente la lista de agentes se piden en paralelo //
@@ -33,9 +41,10 @@ function TicketDetailPage() {
   const [isBusy, setIsBusy] = useState(false)
   const [actionError, setActionError] = useState<string | null>(null)
 
-  async function runAction(action: () => Promise<void>) {
+  async function runAction(action: () => Promise<void>, successMessage : string) {
     setIsBusy(true)
     setActionError(null)
+    toast.success(successMessage)
     try {
       await action()
       await router.invalidate()
@@ -66,6 +75,7 @@ function TicketDetailPage() {
       try {
         await addComment(ticket.id, content)
         await router.invalidate()
+        toast.success('Comentario Registrado')
         return true
       } catch (error) {
         setCommentError(error instanceof Error ? error.message : 'No se pudo enviar el comentario.')
@@ -77,7 +87,7 @@ function TicketDetailPage() {
 
   return (
     <>
-      <PageHeader title="Detalle del ticket" />
+      <PageHeader title="Detalle del ticket" description='Historial y Comentarios del Ticket' />
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="space-y-5">
           <TicketSummary ticket={ticket} />
@@ -101,8 +111,12 @@ function TicketDetailPage() {
               nextStatus={getNextStatus(ticket.status)}
               isBusy={isBusy}
               errorMessage={actionError}
-              onAssign={(agentId) => runAction(() => assignTicket(ticket.id, agentId))}
-              onChangeStatus={(status: TicketStatus) => runAction(() => changeTicketStatus(ticket.id, status))}
+              onAssign={(agentId) =>
+                runAction(() => assignTicket(ticket.id, agentId), agentId ? 'Ticket asignado' : 'Te asignaste el ticket')
+              }
+              onChangeStatus={(status: TicketStatus) =>
+                runAction(() => changeTicketStatus(ticket.id, status), statusToastMessages[status])
+              }            
             />
           )}
           <TicketInfoPanel ticket={ticket} />
