@@ -38,6 +38,12 @@ export async function fetchAgents() {
     return data
 }
 
+export async function fetchAssignableAgents()
+{
+    const { data } = await apiFetch<{data : Agent[]}>('/users/assignable-agents')
+    return data
+}
+
 // patch de asignaciones
 export async function assignTicket(ticketId:string, agentId? : string)
 {

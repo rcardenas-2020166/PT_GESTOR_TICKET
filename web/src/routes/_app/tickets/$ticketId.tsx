@@ -5,7 +5,7 @@ import { PageHeader } from '@/components/ui/page-header'
 import { TicketActions } from '@/features/tickets/components/ticket-actions'
 import { TicketDetailSkeleton, TicketInfoPanel, TicketSummary } from '@/features/tickets/components/ticket-detail'
 import { TicketHistory } from '@/features/tickets/components/ticket-history'
-import { assignTicket, changeTicketStatus, fetchAgents, fetchTicket } from '@/features/tickets/ticket-api'
+import { assignTicket, changeTicketStatus, fetchAssignableAgents, fetchTicket } from '@/features/tickets/ticket-api'
 import { getNextStatus } from '@/features/tickets/ticket-status'
 import type { TicketStatus } from '@/features/tickets/types'
 
@@ -15,7 +15,7 @@ export const Route = createFileRoute('/_app/tickets/$ticketId')({
     const isAgent = context.user.role === 'agent'
     const [ticket, agents] = await Promise.all([
       fetchTicket(params.ticketId),
-      isAgent ? fetchAgents() : Promise.resolve([]),
+      isAgent ? fetchAssignableAgents() : Promise.resolve([]),
     ])
     return { ticket, agents }
   },
