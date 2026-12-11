@@ -103,6 +103,15 @@ bun install
 bun run dev
 ```
 
+**4. Tests del API**
+
+```bash
+cd api
+bun run test
+```
+
+Usan una base de datos aparte (`TEST_DATABASE_URL`, por defecto `system_ticket_test`), que se crea y se migra sola, así que nunca tocan la base de desarrollo. Solo necesitan la base de Docker levantada.
+
 **Usuarios demo** (contraseña: el valor de `SEED_PASSWORD`):
 
 | Rol | Correo |
@@ -219,4 +228,5 @@ Las métricas se calculan con agregaciones de SQL (`GROUP BY`, `avg`) en `dashbo
 - **Paginación** del listado de tickets en el API y en el frontend. El API devuelve `{ data, pagination }` con el total de resultados, contado con los mismos filtros del listado, y ordena por fecha y `id` para que ningún ticket se repita ni se pierda entre páginas. En el frontend, la página vive en la URL junto con los filtros y vuelve a la primera al cambiar un filtro.
 - **Búsqueda por texto** en título o descripción, sin distinguir mayúsculas y combinable con los filtros y la paginación. El campo espera a que el usuario deje de escribir antes de buscar, y los caracteres `%` y `_` se buscan como texto, no como comodines.
 - **Notificaciones (toasts)** al crear, asignar, cambiar de estado o comentar un ticket.
+- **Tests de integración del API** (`api/test/`) para los endpoints críticos: crear ticket (validación, estado inicial e historial), asignar agente (solo agentes, y solo a otro agente) y cambiar estado (transiciones válidas, `resolved_at` automático e historial). Llaman al API con `app.request()` de Hono, sin levantar el servidor, contra una base de prueba que `test/setup.ts` crea y migra antes de correrlos.
 - **Docker Compose** de toda la aplicación (base de datos, API y frontend con Nginx) con un solo comando, y otro solo con la base para desarrollar. Las credenciales se toman del `.env`.
