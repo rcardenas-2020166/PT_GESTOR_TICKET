@@ -130,19 +130,19 @@ export async function getTicketDetail(actor : AuthUser, ticketId : string)
 }
 
 
-// edición //
+// actualizar ticket //
 export async function updateTicket(actor : AuthUser, ticketId : string, input : UpdateTicketInput)
 {
     const current = await findAccessibleTicket(actor, ticketId)
 
-    if(current.status === 'closed')
+    if(current.createdBy !== actor.id)
     {
-        throw conflict('Un ticket con estado cerrado no se puede editar')
+        throw forbidden('Solo quien creó el ticket puede editarlo')
     }
-
-    if(!isAgent(actor) && current.status !== 'open')
+    
+    if(current.status !== 'open')
     {
-        throw forbidden('Solo puedes editar tus tickets mientras estan ABIERTOS')
+        throw conflict('Solo se puede editar un ticket mientras está abierto')
     }
 
     const [updated] = await db
