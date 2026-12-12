@@ -51,7 +51,7 @@ export type TicketDetail = TicketListItem & {
   statusHistory: TicketStatusChange[]
 }
 
-// Agente disponible para asignar (GET /api/users/agents) //
+// Agente disponible para asignar //
 export type Agent = {
   id: string
   name: string

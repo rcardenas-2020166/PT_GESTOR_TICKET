@@ -33,12 +33,7 @@ export async function fetchTicket( ticketId : string )
     return data
 }
 
-// listado de agentes //
-export async function fetchAgents() {
-    const { data } = await apiFetch<{ data : Agent[] }>('/users/agents')
-    return data
-}
-
+// agentes a los que se puede asignar todos menos el logueado //
 export async function fetchAssignableAgents()
 {
     const { data } = await apiFetch<{data : Agent[]}>('/users/assignable-agents')

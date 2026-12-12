@@ -22,9 +22,6 @@ export class AppError extends Error
     }
 }
 
-export const badRequest = (message : string) => 
-    new AppError(400, 'BAD_REQUEST', message)
-
 export const validationError = (details : ErrorDetail[]) =>
     new AppError(400, 'VALIDATION_ERROR', 'Los Datos no son válidos', details)
 
