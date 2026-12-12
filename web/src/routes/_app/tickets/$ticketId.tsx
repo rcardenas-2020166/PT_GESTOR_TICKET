@@ -1,4 +1,5 @@
-import { createFileRoute, useRouter, type ErrorComponentProps } from '@tanstack/react-router'
+import { createFileRoute, Link, useRouter, type ErrorComponentProps } from '@tanstack/react-router'
+import { Pencil } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { ErrorState } from '@/components/ui/error-state'
@@ -7,7 +8,8 @@ import { TicketActions } from '@/features/tickets/components/ticket-actions'
 import { TicketDetailSkeleton, TicketInfoPanel, TicketSummary } from '@/features/tickets/components/ticket-detail'
 import { TicketHistory } from '@/features/tickets/components/ticket-history'
 import { assignTicket, changeTicketStatus, fetchAssignableAgents, fetchTicket, addComment } from '@/features/tickets/ticket-api'
-import { getNextStatus } from '@/features/tickets/ticket-status'
+import { canEditTicket, getNextStatus } from '@/features/tickets/ticket-status'
+import { buttonStyles } from '@/components/ui/button'
 import type { TicketStatus } from '@/features/tickets/types'
 import { TicketComments } from '@/features/tickets/components/ticket-comments'
 
@@ -87,7 +89,18 @@ function TicketDetailPage() {
 
   return (
     <>
-      <PageHeader title="Detalle del ticket" description='Historial y Comentarios del Ticket' />
+      <PageHeader
+        title="Detalle del ticket"
+        description='Historial y Comentarios del Ticket'
+        actions={
+          canEditTicket(ticket, user.id) && (
+            <Link to="/tickets/$ticketId/edit" params={{ ticketId: ticket.id }} className={buttonStyles('secondary')}>
+              <Pencil className="size-4" />
+              Editar
+            </Link>
+          )
+        }
+      />
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="space-y-5">
           <TicketSummary ticket={ticket} />

@@ -13,3 +13,9 @@ export function getNextStatus(status : TicketStatus)
 {
     return nextStatusOf[status]
 }
+
+//validacion de vista solo lo puedo editar el que lo creo mientras este en abierto //
+export function canEditTicket(ticket : { createdBy : string, status : TicketStatus }, userId : string)
+{
+    return ticket.createdBy === userId && ticket.status === 'open'
+}

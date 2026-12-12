@@ -66,3 +66,13 @@ export async function addComment(ticketId : string, content : string) {
         body: JSON.stringify({ content }),
     })
 }
+
+// patch edición del ticket //
+export async function updateTicket(ticketId : string, input : TicketInput)
+{
+    const { data } = await apiFetch<{ data : { id : string } }>(`/tickets/${ticketId}`, {
+        method: 'PATCH',
+        body: JSON.stringify(input),
+    })
+    return data
+}
