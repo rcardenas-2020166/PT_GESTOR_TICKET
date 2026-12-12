@@ -207,7 +207,7 @@ ruta (routes/) → loader → función del feature (features/*/…-api.ts) → a
 ### Reglas de negocio y permisos
 
 - **Flujo de estados** `open → in_progress → resolved → closed`, sin saltos ni retrocesos (409 si no se respeta). Al pasar a `resolved`, el servidor llena `resolved_at`. El cambio se hace en una transacción con su historial, y el `UPDATE` incluye el estado actual para que dos cambios simultáneos no se pisen.
-- **Empleado:** crea tickets, ve y comenta solo los suyos, y los edita mientras están abiertos. **Agente:** ve todos, asigna, cambia el estado (solo si está asignado a él), comenta los que tiene asignados y ve el dashboard.
+- **Empleado:** crea tickets, y ve y comenta solo los suyos. **Agente:** ve todos, asigna, cambia el estado (solo si está asignado a él), comenta los que tiene asignados y ve el dashboard. **Un ticket solo lo edita quien lo creó, y solo mientras está abierto:** una vez que el agente lo empieza a trabajar, sus datos ya no cambian.
 - **El rol nunca lo elige el cliente:** al registrarse se ignora y en cada petición se lee de la base de datos.
 - Un ticket ajeno responde **404, no 403**, para no revelar qué tickets existen.
 - **Permisos en tres capas:** el API (la seguridad real), guards en el `beforeLoad` de las rutas que redirigen antes de cargar la pantalla, y el menú, que solo muestra lo que el usuario puede usar.
